@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min träningsstatistik</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e4e4e0;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --run: #257de0;       /* slot 1 blue */
+    --bike: #f47230;      /* slot 2 orange */
+    --walk: #00b894;      /* slot 3 aqua */
+    --strength: #f2a600;  /* slot 4 yellow */
+    --track: #efefef;
+    --accent: #6a4ce2;    /* slot 7 violet: sleep and Body Battery bars */
+    --other-1: #ee7fac;   /* slot 5 magenta: most-trained other activity */
+    --other-2: #008a17;   /* slot 6 green */
+    --other-3: #6a4ce2;   /* slot 7 violet */
+    --other-rest: #a3a3a0; /* grey: all remaining activities ("Övrigt") */
+  }
+  @media (prefers-color-scheme: dark) {
+    .viz-root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --border: #2c2c2c;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --run: #338ced;
+      --bike: #e76624;
+      --walk: #00a888;
+      --strength: #d28e05;
+      --track: #383838;
+      --accent: #9887ef;
+      --other-1: #e24d8b;
+      --other-2: #0aac23;
+      --other-3: #9887ef;
+      --other-rest: #6b6b6b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--surface-0);
+    color: var(--text-primary);
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 48px; }
+  .title-row { display: flex; align-items: center; gap: 14px; }
+  .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .lang button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+  @media (max-width: 560px) { .title-row { justify-content: space-between; } }
+  header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+  h2 { font-size: 15px; margin: 0 0 14px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .updated { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+
+  .tabs { display: inline-flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
+  .tabs button {
+    border: 0; background: none; color: var(--text-secondary); font: inherit; font-weight: 600;
+    padding: 6px 12px; white-space: nowrap; border-radius: 7px; cursor: pointer;
+  }
+  .tabs button[aria-selected="true"] { background: var(--text-primary); color: var(--surface-1); }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+  .grid { display: grid; gap: 16px; }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 16px; }
+  @media (max-width: 560px) {
+    header { display: block; }
+    .tabs { display: flex; width: 100%; margin-top: 14px; }
+    .tabs button { flex: 1; padding: 6px 4px; font-size: 14px; }
+  }
+  @media (max-width: 520px) {
+    .tiles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+    .tile.card { padding: 14px; }
+    .tile .value { font-size: 24px; }
+    th, td { padding: 8px 2px; font-size: 13px; }
+    thead th { font-size: 11px; letter-spacing: 0; }
+  }
+  .tile .label { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); font-size: 13px; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .tile .value { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .tile .value small { font-size: 15px; font-weight: 600; color: var(--text-secondary); margin-left: 3px; }
+  .tile .sub { color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .cmp { color: var(--text-secondary); font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .delta { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+  .legend li.total { border-top: 1px solid var(--text-secondary); border-bottom: 0; font-weight: 600; }
+  .legend li.total .pct { width: auto; font-weight: 400; }
+  .pct-sm { color: var(--text-secondary); font-size: 12px; }
+  .cmp-note { color: var(--text-secondary); font-size: 12px; margin-top: 12px; }
+
+  .split { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  @media (max-width: 960px) { .split { grid-template-columns: minmax(0, 1fr); } }
+
+  .pie-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .pie { position: relative; width: 180px; height: 180px; flex: none; margin: 0 auto; }
+  .pie svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .pie path { stroke: var(--surface-1); stroke-width: 2; cursor: default; transition: opacity .15s; }
+  .pie.hovering path:not(.active) { opacity: .35; }
+  .pie-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+  .pie-center .big { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pie-center .small { font-size: 12px; color: var(--text-secondary); }
+  .legend { list-style: none; margin: 0; padding: 0; flex: 1 1 200px; min-width: 0; }
+  .legend li { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+  .legend li:last-child { border-bottom: 0; }
+  .legend .name { flex: 1; }
+  .legend li > span { white-space: nowrap; }
+  .legend .pct { color: var(--text-secondary); width: 36px; text-align: right; }
+  .empty { color: var(--text-secondary); padding: 40px 0; text-align: center; width: 100%; }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { vertical-align: top; }
+  @media (max-width: 420px) { .hide-xs { display: none; } }
+  th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  td { white-space: nowrap; }
+  thead th { color: var(--text-secondary); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  tbody tr:last-child td { border-bottom: 0; }
+
+  .steps-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; }
+  .steps-row .value { font-size: 24px; }
+  .recovery td, .recovery th { vertical-align: middle; }
+  .recovery td:first-child { font-weight: 600; }
+  .recovery tr.today td:first-child::after { content: var(--today-label, " · idag"); font-weight: 400; color: var(--text-secondary); font-size: 12px; }
+  .recovery[data-mode="month"], .recovery[data-mode="year"] { --today-label: var(--so-far-label, " · hittills"); }
+  .recovery tr.future td { color: var(--text-secondary); }
+  .recovery tr.avg td { border-top: 1px solid var(--text-secondary); font-weight: 600; }
+  .barcell { width: 34%; }
+  .recovery th.barcell, .recovery td.barcell { text-align: left; }
+  .recovery .bbcell { text-align: right; }
+  .stepsday .goalcell { text-align: right; white-space: nowrap; }
+  .stepsday .bar > span.done { background: var(--text-primary); }
+  .recovery .score { text-align: center; padding-left: 12px; padding-right: 16px; }
+  .barcell .num { display: flex; justify-content: space-between; gap: 8px; }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: var(--track); margin-top: 5px; }
+  .bar > span { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: var(--accent); }
+  .qual { color: var(--text-secondary); font-weight: 400; font-size: 12px; margin-left: 4px; }
+  @media (max-width: 520px) {
+    .qual { display: none; }
+    .stepsday .goal-word { display: none; }
+    .barcell { width: 30%; }
+    .recovery .score { padding-left: 4px; padding-right: 6px; }
+    .recovery tr.today td:first-child::after { content: ""; }
+  }
+  @media (max-width: 360px) {
+    .barcell { width: auto; }
+    .recovery td, .recovery th { font-size: 12px; }
+    .recovery .score { padding-left: 2px; padding-right: 2px; }
+  }
+  .stack { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--track); gap: 2px; }
+  .stack > span { display: block; height: 100%; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: -1px; }
+  .swatch:first-child { margin-left: 0; }
+  .error { background: #fde8e8; color: #8a1c1c; border-radius: 10px; padding: 14px 16px; }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <header>
+    <div>
+      <div class="title-row">
+        <h1 data-i18n="heading">Min träning</h1>
+        <div class="lang" role="group" data-i18n-aria="language" aria-label="Språk">
+          <button type="button" data-lang="sv" aria-pressed="true">SV</button>
+          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <div class="updated" id="updated"></div>
+    </div>
+    <div class="tabs" role="tablist" data-i18n-aria="timePeriod" aria-label="Tidsperiod">
+      <button role="tab" data-period="week" aria-selected="true" data-i18n="tabWeek">Denna vecka</button>
+      <button role="tab" data-period="month" aria-selected="false" data-i18n="tabMonth">Denna månad</button>
+      <button role="tab" data-period="year" aria-selected="false" data-i18n="tabYear">I år</button>
+      <button role="tab" data-period="all" aria-selected="false" data-i18n="tabAll">Totalt</button>
+    </div>
+  </header>
+
+  <div id="error"></div>
+
+  <section class="grid tiles" id="tiles"></section>
+
+  <section class="grid split">
+    <div class="card">
+      <h2 data-i18n="timeSpent">Tid på träning</h2>
+      <div class="pie-wrap" id="pie"></div>
+      <div id="pieNote"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="details">Detaljer</h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th data-i18n="activity">Aktivitet</th><th class="hide-xs" data-i18n="distance">Distans</th><th data-i18n="time">Tid</th><th id="changeHead"></th></tr></thead>
+        <tbody id="table"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="card recovery" id="recoveryCard" style="margin-top:16px" hidden>
+    <h2 id="recoveryTitle"></h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th id="recoveryFirstHead"></th><th class="barcell" data-i18n="sleep">Sömn</th><th class="score" data-i18n="score">Poäng</th><th class="bbcell" data-i18n-html="bbHighestHead">Body Battery<span class="qual"> (högsta)</span></th></tr></thead>
+      <tbody id="recovery"></tbody>
+    </table></div>
+    <div class="cmp-note" id="recoveryNote"></div>
+  </section>
+
+  <section class="card recovery stepsday" id="stepsDayCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="stepsPerDay">Steg per dag denna vecka</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="day">Dag</th><th class="barcell" data-i18n="steps">Steg</th><th data-i18n="goal">Mål</th><th class="goalcell" data-i18n-html="goalReachedHead"><span class="goal-word">Mål </span>nått</th></tr></thead>
+      <tbody id="stepsDay"></tbody>
+    </table></div>
+    <div class="cmp-note" id="stepsDayNote"></div>
+  </section>
+
+  <!-- <<< Paste feature sections (cards) above this line. See FEATURES.md. -->
+
+
+  <section class="card" style="margin-top:16px">
+    <h2 data-i18n="steps">Steg</h2>
+    <div class="steps-row" id="steps"></div>
+  </section>
+</main>
+
+<script>
+// ---------------------------------------------------------------- language
+// Swedish is the default. The SV/EN switch in the header changes it, and the
+// browser remembers the choice. To change a text, edit it in both languages.
+const TEXT = {
+  sv: {
+    title: "Min träningsstatistik", heading: "Min träning", language: "Språk", timePeriod: "Tidsperiod",
+    tabWeek: "Denna vecka", tabMonth: "Denna månad", tabYear: "I år", tabAll: "Totalt",
+    run: "Löpning", bike: "Cykling", walk: "Promenad", strength: "Styrka",
+    period_week: "denna vecka", period_month: "denna månad", period_year: "i år", period_all: "totalt",
+    prev_week: "förra veckan", prev_month: "förra månaden", prev_year: "förra året",
+    prevNote_week: "Jämfört med förra veckan fram till samma veckodag.",
+    prevNote_month: "Jämfört med förra månaden fram till samma dag i månaden.",
+    prevNote_year: "Jämfört med förra året fram till samma datum.",
+    vs: "mot {what}", session: "pass", sessions: "pass", isNew: "ny", total: "Totalt",
+    noTraining: "Ingen träning registrerad {period} än.", prevByNow: "Vid samma tid {prev}: {time}.",
+    since: "sedan {date}", pieLabel: "Träningstid per aktivitet {period}",
+    timeSpent: "Tid på träning", details: "Detaljer", activity: "Aktivitet", distance: "Distans", time: "Tid",
+    steps: "Steg", lastYear: "Förra året", allTime: "Totalt",
+    thisWeek: "Denna vecka", thisMonth: "Denna månad", thisYear: "I år",
+    excellent: "Utmärkt", good: "Bra", fair: "Medel", poor: "Dålig",
+    sleep: "Sömn", score: "Poäng", bbHighestHead: 'Body Battery<span class="qual"> (högsta)</span>',
+    day: "Dag", week: "Vecka", month: "Månad", today: "idag", soFar: "hittills",
+    average: "Snitt", monthAverage: "Månadssnitt", yearAverage: "Årssnitt",
+    recoveryWeek: "Sömn och Body Battery denna vecka",
+    recoveryMonth: "Sömn och Body Battery: veckosnitt denna månad",
+    recoveryYear: "Sömn och Body Battery: månadssnitt i år",
+    recoveryNoteWeek: "Sömnen är natten före varje dag. Body Battery är dagens högsta nivå.",
+    recoveryNoteMonth: "Snitt per vecka (måndag till söndag) av nattens sömn, sömnpoäng och dagens högsta Body Battery. Dagar utan data hoppas över.",
+    recoveryNoteYear: "Snitt per månad av nattens sömn, sömnpoäng och dagens högsta Body Battery. Dagar utan data hoppas över.",
+    stepsPerDay: "Steg per dag denna vecka", goal: "Mål", goalReachedHead: '<span class="goal-word">Mål </span>nått',
+    yes: "Ja", no: "Nej", left: "{n} kvar",
+    goalSummary: "Målet nått {reached} av {counted} {days} hittills denna vecka.", dayOne: "dag", dayMany: "dagar",
+    updated: "Uppdaterad {time}",
+    otherActivities: "Övrigt", otherIncludes: "Övrigt: {list}.",
+    "activityType.running": "Löpning", "activityType.trail_running": "Terränglöpning",
+    "activityType.treadmill_running": "Löpband", "activityType.cycling": "Cykling",
+    "activityType.walking": "Promenad", "activityType.hiking": "Vandring",
+    "activityType.mountaineering": "Bergsbestigning", "activityType.rock_climbing": "Klättring",
+    "activityType.bouldering": "Bouldering", "activityType.indoor_climbing": "Inomhusklättring",
+    "activityType.lap_swimming": "Simning i bassäng", "activityType.open_water_swimming": "Simning i öppet vatten",
+    "activityType.swimming": "Simning", "activityType.cross_country_skiing_ws": "Längdskidor",
+    "activityType.skate_skiing_ws": "Skate", "activityType.backcountry_skiing": "Turskidor",
+    "activityType.resort_skiing_snowboarding_ws": "Utförsåkning", "activityType.skating_ws": "Skridskor",
+    "activityType.rowing": "Rodd", "activityType.indoor_rowing": "Roddmaskin", "activityType.kayaking": "Kajak",
+    "activityType.stand_up_paddleboarding": "SUP", "activityType.surfing": "Surfing",
+    "activityType.hiit": "HIIT", "activityType.indoor_cardio": "Kondition inomhus", "activityType.cardio": "Kondition",
+    "activityType.elliptical": "Crosstrainer", "activityType.stair_climbing": "Trappmaskin",
+    "activityType.floor_climbing": "Trappgång", "activityType.yoga": "Yoga", "activityType.pilates": "Pilates",
+    "activityType.breathwork": "Andningsövning", "activityType.tennis": "Tennis", "activityType.padel": "Padel",
+    "activityType.badminton": "Badminton", "activityType.squash": "Squash", "activityType.table_tennis": "Bordtennis",
+    "activityType.floorball": "Innebandy", "activityType.soccer": "Fotboll", "activityType.golf": "Golf",
+    "activityType.dance": "Dans", "activityType.horseback_riding": "Ridning", "activityType.boxing": "Boxning",
+    "activityType.mixed_martial_arts": "Kampsport", "activityType.other": "Ospecificerat",
+    "activityType.snorkeling": "Snorkling", "activityType.diving": "Dykning",
+    loadError: "Kunde inte läsa stats.json ({error}). Kör fetch_stats.py först och visa mappen via en webbserver.",
+  },
+  en: {
+    title: "My training stats", heading: "My training", language: "Language", timePeriod: "Time period",
+    tabWeek: "This week", tabMonth: "This month", tabYear: "This year", tabAll: "All time",
+    run: "Running", bike: "Cycling", walk: "Walking", strength: "Strength",
+    period_week: "this week", period_month: "this month", period_year: "this year", period_all: "all time",
+    prev_week: "last week", prev_month: "last month", prev_year: "last year",
+    prevNote_week: "Compared with last week up to the same weekday.",
+    prevNote_month: "Compared with last month up to the same day of the month.",
+    prevNote_year: "Compared with last year up to the same date.",
+    vs: "vs {what}", session: "session", sessions: "sessions", isNew: "new", total: "Total",
+    noTraining: "No training logged {period} yet.", prevByNow: "{Prev} by now: {time}.",
+    since: "since {date}", pieLabel: "Training time by activity {period}",
+    timeSpent: "Time spent training", details: "Details", activity: "Activity", distance: "Distance", time: "Time",
+    steps: "Steps", lastYear: "Last year", allTime: "All time",
+    thisWeek: "This week", thisMonth: "This month", thisYear: "This year",
+    excellent: "Excellent", good: "Good", fair: "Fair", poor: "Poor",
+    sleep: "Sleep", score: "Score", bbHighestHead: 'Body Battery<span class="qual"> (highest)</span>',
+    day: "Day", week: "Week", month: "Month", today: "today", soFar: "so far",
+    average: "Average", monthAverage: "Month average", yearAverage: "Year average",
+    recoveryWeek: "Sleep and Body Battery this week",
+    recoveryMonth: "Sleep and Body Battery: weekly averages this month",
+    recoveryYear: "Sleep and Body Battery: monthly averages this year",
+    recoveryNoteWeek: "Sleep is the night before each day. Body Battery is the day's highest level.",
+    recoveryNoteMonth: "Averages per week (Monday to Sunday) of each night's sleep, sleep score and the day's highest Body Battery. Days without data are skipped.",
+    recoveryNoteYear: "Averages per month of each night's sleep, sleep score and the day's highest Body Battery. Days without data are skipped.",
+    stepsPerDay: "Steps per day this week", goal: "Goal", goalReachedHead: '<span class="goal-word">Goal </span>reached',
+    yes: "Yes", no: "No", left: "{n} left",
+    goalSummary: "Goal reached on {reached} of {counted} {days} so far this week.", dayOne: "day", dayMany: "days",
+    updated: "Updated {time}",
+    otherActivities: "Other", otherIncludes: "Other: {list}.",
+    "activityType.hiit": "HIIT", "activityType.stand_up_paddleboarding": "SUP", "activityType.other": "Unspecified",
+    "activityType.cross_country_skiing_ws": "Cross-country skiing", "activityType.skate_skiing_ws": "Skate skiing",
+    "activityType.resort_skiing_snowboarding_ws": "Downhill skiing", "activityType.skating_ws": "Skating",
+    loadError: "Couldn't load stats.json ({error}). Run fetch_stats.py first and serve this folder over HTTP.",
+  },
+};
+const LOCALES = { sv: "sv-SE", en: "en-GB" };
+let lang = "sv";
+try {
+  const saved = localStorage.getItem("garmin-lang");
+  if (saved in TEXT) lang = saved;
+} catch (err) { /* storage unavailable: stay on Swedish */ }
+
+// t("vs", { what: "förra veckan" }) -> "mot förra veckan". {Name} with a capital
+// letter inserts the value with its first letter in upper case.
+function t(key, vars = {}) {
+  const text = TEXT[lang][key] ?? TEXT.en[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (_, name) => {
+    const v = vars[name] ?? vars[name.charAt(0).toLowerCase() + name.slice(1)] ?? "";
+    return /^[A-Z]/.test(name) ? String(v).charAt(0).toUpperCase() + String(v).slice(1) : v;
+  });
+}
+
+// Lets a feature from FEATURES.md add its own texts: addText({ sv: {...}, en: {...} }).
+function addText(texts) {
+  for (const code of Object.keys(texts)) Object.assign(TEXT[code] || (TEXT[code] = {}), texts[code]);
+}
+
+const locale = () => LOCALES[lang];
+let nf, nf0;
+function makeFormatters() {
+  nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 });
+  nf0 = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 });
+}
+makeFormatters();
+
+// Puts texts into the fixed parts of the page (elements with data-i18n attributes).
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.body.style.setProperty("--today-label", JSON.stringify(" · " + t("today")));
+  document.body.style.setProperty("--so-far-label", JSON.stringify(" · " + t("soFar")));
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+
+function setLanguage(code) {
+  lang = code;
+  try { localStorage.setItem("garmin-lang", code); } catch (err) { /* not remembered, still switches */ }
+  makeFormatters();
+  applyStaticText();
+  if (stats) { showUpdated(); renderSteps(stats.steps); render(); }
+}
+
+// ---------------------------------------------------------------- page
+const CATS = [
+  { key: "run",      color: "var(--run)",      distance: true },
+  { key: "bike",     color: "var(--bike)",     distance: true },
+  { key: "walk",     color: "var(--walk)",     distance: true },
+  { key: "strength", color: "var(--strength)", distance: false },
+];
+const catName = c => t(c.key);
+const periodLabel = p => t("period_" + p);
+const prevLabel = p => t("prev_" + p);
+let stats = null;
+let period = "week";
+
+function fmtDuration(s) {
+  if (s >= 100 * 3600) return `${nf0.format(Math.round(s / 3600))} h`;  // long totals: whole hours
+  const mins = Math.round(s / 60), h = Math.floor(mins / 60), m = mins % 60;
+  if (h === 0) return `${m} min`;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+function fmtShort(s) { // compact form for the table: "1h 31m"
+  if (s >= 100 * 3600) return `${nf0.format(Math.round(s / 3600))}h`;
+  const mins = Math.round(s / 60), h = Math.floor(mins / 60), m = mins % 60;
+  return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`;
+}
+function fmtHours(s) { return nf.format(s / 3600); }
+
+// Change from the previous period: arrow, time difference and percent.
+function timeDelta(cur, prev, short = false) {
+  if (prev == null) return "";
+  const fmt = short ? fmtShort : fmtDuration;
+  if (Math.round(cur / 60) === Math.round(prev / 60)) return `<span class="delta">± 0${short ? "m" : " min"}</span>`;
+  const diff = cur - prev;
+  const arrow = diff > 0 ? "▲" : "▼";
+  const sign = diff > 0 ? "+" : "−";
+  const rel = prev > 0 ? Math.abs(diff) / prev * 100 : null;
+  const pct = rel == null ? t("isNew") : rel < 0.5 ? `${sign}<1%` : `${sign}${Math.round(rel)}%`;
+  if (short) return `<span class="delta">${arrow} ${sign}${fmt(Math.abs(diff))}</span><div class="pct-sm">${pct}</div>`;
+  return `<span class="delta">${arrow} ${sign}${fmt(Math.abs(diff))}</span> (${pct})`;
+}
+function pctDelta(cur, prev) {
+  if (prev == null) return "";
+  if (!prev) return cur ? `<span class="delta">▲ ${t("isNew")}</span>` : "";
+  const pct = Math.round((cur - prev) / prev * 100);
+  if (pct === 0) return `<span class="delta">± 0%</span>`;
+  return `<span class="delta">${pct > 0 ? "▲ +" : "▼ −"}${Math.abs(pct)}%</span>`;
+}
+
+function renderTiles(data, prev) {
+  document.getElementById("tiles").innerHTML = CATS.map(c => {
+    const d = data[c.key];
+    const p = prev && prev[c.key];
+    const sessions = `${d.count} ${t(d.count === 1 ? "session" : "sessions")}`;
+    const main = c.distance
+      ? `${nf.format(d.distance_km)}<small>km</small>`
+      : d.duration_s < 3600  // under an hour: minutes read better than "0,4 h"
+        ? `${Math.round(d.duration_s / 60)}<small>min</small>`
+        : `${fmtHours(d.duration_s)}<small>h</small>`;
+    const sub = c.distance ? `${fmtDuration(d.duration_s)} · ${sessions}` : sessions;
+    return `<div class="card tile">
+      <div class="label"><span class="dot" style="background:${c.color}"></span>${catName(c)}</div>
+      <div class="value">${main}</div>
+      <div class="sub">${sub}</div>
+      ${p ? `<div class="cmp">${timeDelta(d.duration_s, p.duration_s)} ${t("vs", { what: prevLabel(period) })}</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function arcPath(cx, cy, r0, r1, a0, a1) {
+  // Ring segment from angle a0 to a1 (radians, 0 = 12 o'clock, clockwise).
+  const p = (r, a) => [cx + r * Math.sin(a), cy - r * Math.cos(a)];
+  const large = a1 - a0 > Math.PI ? 1 : 0;
+  const [x0, y0] = p(r1, a0), [x1, y1] = p(r1, a1);
+  const [x2, y2] = p(r0, a1), [x3, y3] = p(r0, a0);
+  return `M${x0},${y0} A${r1},${r1} 0 ${large} 1 ${x1},${y1} L${x2},${y2} A${r0},${r0} 0 ${large} 0 ${x3},${y3} Z`;
+}
+
+// Slices for activities outside the four main ones. The three most trained
+// (all time) get their own colour, the same on every tab; the rest share one
+// grey "Övrigt" slice.
+const OTHER_COLORS = ["var(--other-1)", "var(--other-2)", "var(--other-3)"];
+function otherSlices(p) {
+  const data = (stats.other_activities || {})[p] || {};
+  // Garmin's own "Other" type always goes in the grey slice, so the chart
+  // never shows two kinds of "other".
+  const top = (stats.other_order || []).filter(type => type !== "other").slice(0, OTHER_COLORS.length);
+  const slices = top.map((type, i) => ({
+    key: "other:" + type, name: codeLabel("activityType", type), color: OTHER_COLORS[i],
+    s: (data[type] || {}).duration_s || 0,
+  }));
+  const rest = Object.keys(data).filter(type => !top.includes(type))
+    .sort((a, b) => data[b].duration_s - data[a].duration_s);
+  slices.push({
+    key: "other:rest", name: t("otherActivities"), color: "var(--other-rest)",
+    s: rest.reduce((a, type) => a + data[type].duration_s, 0),
+    includes: rest.map(type => `${codeLabel("activityType", type)} ${fmtDuration(data[type].duration_s)}`).join(", "),
+  });
+  return slices.filter(sl => sl.s > 0);
+}
+const otherTotal = p => otherSlices(p).reduce((a, sl) => a + sl.s, 0);
+
+function renderPie(data, prev) {
+  const el = document.getElementById("pie");
+  const items = [
+    ...CATS.map(c => ({ ...c, name: catName(c), s: data[c.key].duration_s })).filter(i => i.s > 0),
+    ...otherSlices(period),
+  ];
+  const total = items.reduce((a, i) => a + i.s, 0);
+
+  const prevTotal = prev ? CATS.reduce((a, c) => a + prev[c.key].duration_s, 0) + otherTotal("prev_" + period) : null;
+  const restSlice = items.find(i => i.key === "other:rest");
+  const includes = restSlice && restSlice.includes
+    ? `<div class="cmp-note">${t("otherIncludes", { list: restSlice.includes })}</div>` : "";
+  const totalCmp = includes + (prev
+    ? `<div class="cmp-note">${t("total")} ${timeDelta(total, prevTotal)} ${t("vs", { what: prevLabel(period) })}. ${t("prevNote_" + period)}</div>`
+    : "");
+
+  if (!total) {
+    el.innerHTML = `<div class="empty">${t("noTraining", { period: periodLabel(period) })}${prevTotal ? `<br>${t("prevByNow", { prev: prevLabel(period), time: fmtDuration(prevTotal) })}` : ""}</div>`;
+    document.getElementById("pieNote").innerHTML = "";
+    return;
+  }
+
+  const cx = 110, cy = 110, r1 = 108, r0 = 70;
+  let a = 0;
+  const paths = items.map(i => {
+    const frac = i.s / total;
+    const a1 = a + frac * 2 * Math.PI;
+    // A single full-circle slice needs two halves to draw.
+    const d = frac >= 0.9999
+      ? arcPath(cx, cy, r0, r1, 0, Math.PI) + arcPath(cx, cy, r0, r1, Math.PI, 2 * Math.PI)
+      : arcPath(cx, cy, r0, r1, a, a1);
+    a = a1;
+    return `<path d="${d}" fill="${i.color}" data-key="${i.key}"${frac >= 0.9999 ? ' style="stroke:none"' : ""}><title>${i.name}: ${fmtDuration(i.s)} (${Math.round(frac * 100)}%)</title></path>`;
+  }).join("");
+
+  const since = period === "all" && stats.periods && stats.periods.all
+    ? t("since", { date: new Date(stats.periods.all.start).toLocaleDateString(locale(), { month: "short", year: "numeric" }) })
+    : periodLabel(period);
+  const totalLabel = `<div class="big">${fmtDuration(total)}</div><div class="small">${since}</div>`;
+
+  el.innerHTML = `
+    <div class="pie" id="pieBox">
+      <svg viewBox="0 0 220 220" role="img" aria-label="${t("pieLabel", { period: periodLabel(period) })}">${paths}</svg>
+      <div class="pie-center" id="pieCenter">${totalLabel}</div>
+    </div>
+    <ul class="legend">
+      ${items.map(i => `<li data-key="${i.key}">
+        <span class="dot" style="background:${i.color}"></span>
+        <span class="name">${i.name}</span>
+        <span>${fmtDuration(i.s)}</span>
+        <span class="pct">${i.s / total < 0.005 ? "<1" : Math.round(i.s / total * 100)}%</span>
+      </li>`).join("")}
+    </ul>`;
+  document.getElementById("pieNote").innerHTML = totalCmp;
+
+  // Hover: highlight a slice and show its numbers in the middle of the ring.
+  const box = document.getElementById("pieBox");
+  const center = document.getElementById("pieCenter");
+  const focus = key => {
+    if (!key) { box.classList.remove("hovering"); center.innerHTML = totalLabel; el.querySelectorAll("path").forEach(p => p.classList.remove("active")); return; }
+    const i = items.find(x => x.key === key);
+    box.classList.add("hovering");
+    el.querySelectorAll("path").forEach(p => p.classList.toggle("active", p.dataset.key === key));
+    center.innerHTML = `<div class="big">${fmtDuration(i.s)}</div><div class="small">${i.name} · ${i.s / total < 0.005 ? "<1" : Math.round(i.s / total * 100)}%</div>`;
+  };
+  el.querySelectorAll("[data-key]").forEach(n => {
+    n.addEventListener("mouseenter", () => focus(n.dataset.key));
+    n.addEventListener("mouseleave", () => focus(null));
+  });
+}
+
+function renderTable(data, prev) {
+  document.getElementById("changeHead").textContent = prev ? t("vs", { what: prevLabel(period) }) : "";
+  document.getElementById("table").innerHTML = CATS.map(c => {
+    const d = data[c.key];
+    const p = prev && prev[c.key];
+    return `<tr>
+      <td><span class="dot" style="background:${c.color};display:inline-block;margin-right:6px"></span>${catName(c)}</td>
+      <td class="hide-xs">${c.distance ? (d.distance_km >= 100 ? nf0 : nf).format(d.distance_km) + " km" : "–"}</td>
+      <td>${fmtShort(d.duration_s)}</td>
+      <td>${p ? timeDelta(d.duration_s, p.duration_s, true) : ""}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderSteps(steps) {
+  const rows = [
+    [t("thisWeek"), steps.week, steps.prev_week, prevLabel("week")],
+    [t("thisMonth"), steps.month, steps.prev_month, prevLabel("month")],
+    [t("thisYear"), steps.year, steps.prev_year, prevLabel("year")],
+    [t("lastYear"), steps.last_year],
+    ...(steps.all != null ? [[t("allTime"), steps.all]] : []),
+  ];
+  document.getElementById("steps").innerHTML = rows.map(([label, n, prev, prevText]) => {
+    const cmp = prev != null ? pctDelta(n || 0, prev) : "";
+    return `<div class="tile"><div class="label">${label}</div><div class="value">${nf0.format(n || 0)}</div>
+      ${cmp ? `<div class="cmp">${cmp} ${t("vs", { what: prevText })}</div>` : ""}</div>`;
+  }).join("");
+}
+
+function sleepQuality(score) {
+  if (score == null) return "";
+  return t(score >= 90 ? "excellent" : score >= 80 ? "good" : score >= 60 ? "fair" : "poor");
+}
+
+function avgOf(rows, key) {
+  const vals = rows.map(r => r[key]).filter(v => v != null);
+  return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+}
+
+function recoveryRow(label, r, cls = "") {
+  const dash = `<span style="color:var(--text-secondary)">–</span>`;
+  const MAX_SLEEP = 10 * 3600;  // bar is full at 10 hours
+  const sleep = r.sleep_s
+    ? `<div class="num"><span>${fmtDuration(r.sleep_s)}</span></div>
+       <div class="bar"><span style="left:0;width:${Math.min(100, r.sleep_s / MAX_SLEEP * 100)}%"></span></div>`
+    : dash;
+  const score = r.sleep_score != null
+    ? `${Math.round(r.sleep_score)}<span class="qual">${sleepQuality(r.sleep_score)}</span>` : dash;
+  const bb = r.bb_high != null ? `${Math.round(r.bb_high)}` : dash;
+  return `<tr class="${cls}"><td>${label}</td><td class="barcell">${sleep}</td><td class="score">${score}</td><td class="bbcell">${bb}</td></tr>`;
+}
+
+function averages(rows) {
+  return { sleep_s: avgOf(rows, "sleep_s"), sleep_score: avgOf(rows, "sleep_score"), bb_high: avgOf(rows, "bb_high") };
+}
+
+function isoDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function renderRecovery() {
+  const card = document.getElementById("recoveryCard");
+  // Older stats.json files only had this week's days.
+  const days = stats.recovery_days || stats.recovery_week || [];
+  const byDate = Object.fromEntries(days.map(d => [d.date, d]));
+  card.hidden = period === "all" || !days.length;
+  card.dataset.mode = period;
+  if (card.hidden) return;
+
+  const todayIso = stats.periods.week.end;
+  const today = new Date(todayIso + "T12:00:00");
+  const title = document.getElementById("recoveryTitle");
+  const firstHead = document.getElementById("recoveryFirstHead");
+  const note = document.getElementById("recoveryNote");
+  const rows = [];
+  let inPeriod = [];
+
+  if (period === "week") {
+    title.textContent = t("recoveryWeek");
+    firstHead.textContent = t("day");
+    note.textContent = t("recoveryNoteWeek");
+    const start = new Date(stats.periods.week.start + "T12:00:00");
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start); d.setDate(start.getDate() + i);
+      const iso = isoDate(d);
+      const r = byDate[iso] || {};
+      if (iso <= todayIso) inPeriod.push(r);
+      const cls = iso > todayIso ? "future" : iso === todayIso ? "today" : "";
+      rows.push(recoveryRow(dayLabel(iso), r, cls));
+    }
+    rows.push(recoveryRow(t("average"), averages(inPeriod), "avg"));
+  }
+
+  if (period === "month") {
+    title.textContent = t("recoveryMonth");
+    firstHead.textContent = t("week");
+    note.textContent = t("recoveryNoteMonth");
+    const first = new Date(today.getFullYear(), today.getMonth(), 1, 12);
+    let weekStart = new Date(first);
+    weekStart.setDate(first.getDate() - ((first.getDay() + 6) % 7));  // Monday on or before the 1st
+    while (isoDate(weekStart) <= todayIso) {
+      const from = weekStart < first ? new Date(first) : new Date(weekStart);
+      const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 6);
+      const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0, 12);
+      const to = weekEnd > lastDay ? lastDay : weekEnd;
+      const week = [];
+      for (let d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) {
+        const iso = isoDate(d);
+        if (iso <= todayIso && byDate[iso]) week.push(byDate[iso]);
+      }
+      inPeriod.push(...week);
+      const label = `${from.getDate()}–${to.getDate()} ${to.toLocaleDateString(locale(), { month: "short" })}`;
+      const current = isoDate(from) <= todayIso && todayIso <= isoDate(to);
+      rows.push(recoveryRow(label, averages(week), current ? "today" : ""));
+      weekStart.setDate(weekStart.getDate() + 7);
+    }
+    rows.push(recoveryRow(t("monthAverage"), averages(inPeriod), "avg"));
+  }
+
+  if (period === "year") {
+    title.textContent = t("recoveryYear");
+    firstHead.textContent = t("month");
+    note.textContent = t("recoveryNoteYear");
+    const year = today.getFullYear();
+    for (let m = 0; m <= today.getMonth(); m++) {
+      const prefix = `${year}-${String(m + 1).padStart(2, "0")}-`;
+      const month = days.filter(d => d.date.startsWith(prefix) && d.date <= todayIso);
+      inPeriod.push(...month);
+      const monthName = new Date(year, m, 1).toLocaleDateString(locale(), { month: "long" });
+      const label = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+      rows.push(recoveryRow(label, averages(month), m === today.getMonth() ? "today" : ""));
+    }
+    rows.push(recoveryRow(t("yearAverage"), averages(inPeriod), "avg"));
+  }
+
+  document.getElementById("recovery").innerHTML = rows.join("");
+}
+
+function renderStepsDays() {
+  const card = document.getElementById("stepsDayCard");
+  const days = stats.steps_week_days || [];
+  card.hidden = period !== "week" || !days.length;
+  if (card.hidden) return;
+
+  const todayIso = stats.periods.week.end;
+  const dash = `<span style="color:var(--text-secondary)">–</span>`;
+  let reached = 0, counted = 0;
+  const rows = days.map(d => {
+    const day = new Date(d.date + "T12:00:00");
+    const name = dayLabel(d.date);
+    const future = d.date > todayIso, isToday = d.date === todayIso;
+    const cls = future ? "future" : isToday ? "today" : "";
+    const hasGoal = d.goal != null && d.goal > 0;
+    const done = hasGoal && d.steps != null && d.steps >= d.goal;
+    // Today only counts once the goal is reached; it isn't a miss until the day is over.
+    if (!future && d.steps != null && hasGoal && (!isToday || done)) { counted++; if (done) reached++; }
+    const pct = hasGoal && d.steps != null ? Math.min(100, d.steps / d.goal * 100) : 0;
+    const steps = d.steps != null
+      ? `<div class="num"><span>${nf0.format(d.steps)}</span>${hasGoal ? `<span class="qual">${Math.round(d.steps / d.goal * 100)}%</span>` : ""}</div>
+         ${hasGoal ? `<div class="bar"><span class="${done ? "done" : ""}" style="left:0;width:${Math.max(1, pct)}%"></span></div>` : ""}`
+      : dash;
+    const goal = hasGoal ? nf0.format(d.goal) : dash;
+    const status = future || d.steps == null || !hasGoal ? dash
+      : done ? `✓<span class="goal-word"> ${t("yes")}</span>`
+      : isToday ? `<span style="color:var(--text-secondary)">${t("left", { n: nf0.format(d.goal - d.steps) })}</span>`
+      : `✗<span class="goal-word"> ${t("no")}</span>`;
+    return `<tr class="${cls}"><td>${name}</td><td class="barcell">${steps}</td><td>${goal}</td><td class="goalcell">${status}</td></tr>`;
+  });
+  document.getElementById("stepsDay").innerHTML = rows.join("");
+  document.getElementById("stepsDayNote").textContent = counted
+    ? t("goalSummary", { reached, counted, days: t(counted === 1 ? "dayOne" : "dayMany") })
+    : "";
+}
+
+// ---------------------------------------------------------------- extra features
+// Optional features from FEATURES.md. Paste each feature's code just above the
+// "<<<" line, then add its function name to EXTRA_RENDERERS. A feature's texts
+// are added with addText() at the top of its code, in Swedish and English.
+
+const DASH = `<span style="color:var(--text-secondary)">–</span>`;
+
+// "strength_training" -> "Strength training", "BENCH_PRESS" -> "Bench press"
+function prettyName(key) {
+  const text = String(key || "").replace(/_/g, " ").toLowerCase();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+// Text for a Garmin code such as "BALANCED" or "strength_training": a translation
+// added with addText under "group.CODE" if there is one, otherwise the code made readable.
+function codeLabel(group, code) {
+  const key = `${group}.${code}`;
+  return TEXT[lang][key] ?? TEXT.en[key] ?? prettyName(code);
+}
+
+// Shows or hides a card; returns whether it is shown.
+function showCard(id, show) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = !show;
+  return Boolean(el && show);
+}
+
+// "2026-12-14" -> "mån 14" / "Mon 14"
+function dayLabel(iso) {
+  return new Date(iso + "T12:00:00").toLocaleDateString(locale(), { weekday: "short", day: "numeric" });
+}
+
+// A horizontal bar made of coloured parts: [[value, cssColor], ...]
+function stackedBar(parts) {
+  const total = parts.reduce((a, [v]) => a + (v || 0), 0) || 1;
+  return `<div class="stack">${parts.map(([v, c]) =>
+    v ? `<span style="width:${v / total * 100}%;background:${c}"></span>` : "").join("")}</div>`;
+}
+
+// <<< Paste feature functions above this line.
+
+
+const EXTRA_RENDERERS = [
+  // renderHrvWeek,
+];
+
+function render() {
+  const data = stats.activities[period];
+  const prev = stats.activities["prev_" + period];  // missing in older stats.json files
+  renderTiles(data, prev);
+  renderPie(data, prev);
+  renderTable(data, prev);
+  renderRecovery();
+  renderStepsDays();
+  for (const fn of EXTRA_RENDERERS) {
+    try { fn(); } catch (err) { console.error(err); }  // one broken feature shouldn't break the page
+  }
+}
+
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  period = b.dataset.period;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  render();
+}));
+
+function showUpdated() {
+  const when = new Date(stats.generated_at);
+  document.getElementById("updated").textContent =
+    t("updated", { time: when.toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }) });
+}
+
+document.querySelectorAll(".lang button").forEach(b =>
+  b.addEventListener("click", () => setLanguage(b.dataset.lang)));
+applyStaticText();
+
+function load() {
+  return fetch("stats.json", { cache: "no-store" })
+  .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+  .then(json => {
+    stats = json;
+    document.getElementById("error").innerHTML = "";
+    showUpdated();
+    renderSteps(stats.steps);
+    render();
+  })
+  .catch(err => {
+    document.getElementById("error").innerHTML =
+      `<div class="error">${t("loadError", { error: err.message })}</div>`;
+  });
+}
+load();
+// A page left open picks up new numbers without a manual reload.
+setInterval(load, 30 * 60 * 1000);
+</script>
+</body>
+</html>

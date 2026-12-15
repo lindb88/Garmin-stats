@@ -1,0 +1,18 @@
+# Private: your API key and settings
+garmin.env
+garmin.env.tmp
+*.bak
+
+# Your Garmin data and logs
+cache.json
+cache.json.tmp
+stats.json
+stats.json.tmp
+debug_responses.json
+explore_results.json
+update.log
+
+# Python
+.venv/
+__pycache__/
+*.pyc
