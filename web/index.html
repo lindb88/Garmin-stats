@@ -60,6 +60,7 @@
   h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
   h2 { font-size: 15px; margin: 0 0 14px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
   .updated { color: var(--text-secondary); font-size: 13px; margin-top: 4px; }
+  .source { color: var(--text-primary); font-size: 14px; font-weight: 600; margin-top: 6px; }
 
   .tabs { display: inline-flex; background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 3px; }
   .tabs button {
@@ -171,6 +172,8 @@
           <button type="button" data-lang="en" aria-pressed="false">EN</button>
         </div>
       </div>
+      <!-- Garmin's API brand guidelines ask for the data source to be named next to the heading. -->
+      <div class="source" data-i18n="source">Data från Garmin-enheter</div>
       <div class="updated" id="updated"></div>
     </div>
     <div class="tabs" role="tablist" data-i18n-aria="timePeriod" aria-label="Tidsperiod">
@@ -233,7 +236,7 @@
 // browser remembers the choice. To change a text, edit it in both languages.
 const TEXT = {
   sv: {
-    title: "Min träningsstatistik", heading: "Min träning", language: "Språk", timePeriod: "Tidsperiod",
+    title: "Min träningsstatistik", heading: "Min träning", source: "Data från Garmin-enheter", language: "Språk", timePeriod: "Tidsperiod",
     tabWeek: "Denna vecka", tabMonth: "Denna månad", tabYear: "I år", tabAll: "Totalt",
     run: "Löpning", bike: "Cykling", walk: "Promenad", strength: "Styrka",
     period_week: "denna vecka", period_month: "denna månad", period_year: "i år", period_all: "totalt",
@@ -285,7 +288,7 @@ const TEXT = {
     loadError: "Kunde inte läsa stats.json ({error}). Kör fetch_stats.py först och visa mappen via en webbserver.",
   },
   en: {
-    title: "My training stats", heading: "My training", language: "Language", timePeriod: "Time period",
+    title: "My training stats", heading: "My training", source: "Data from Garmin devices", language: "Language", timePeriod: "Time period",
     tabWeek: "This week", tabMonth: "This month", tabYear: "This year", tabAll: "All time",
     run: "Running", bike: "Cycling", walk: "Walking", strength: "Strength",
     period_week: "this week", period_month: "this month", period_year: "this year", period_all: "all time",

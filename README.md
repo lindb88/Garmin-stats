@@ -77,6 +77,14 @@ share one grey "Övrigt" slice, with a list of what it contains under the
 chart. To give an activity its own card instead, add its Garmin type to
 `CATEGORY_TYPES` near the top of `fetch_stats.py`.
 
+## Garmin attribution
+
+The line "Data från Garmin-enheter" ("Data from Garmin devices") under the
+heading is there because Garmin's API brand guidelines require the data
+source to be named next to the heading of a page that shows Garmin data, not
+hidden in a footnote. Keep it if you change the layout. See
+https://developer.garmin.com/brand-guidelines/api-brand-guidelines/
+
 ## Language
 
 The page is in Swedish by default. The SV/EN switch next to the heading
