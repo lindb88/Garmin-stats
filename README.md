@@ -46,7 +46,7 @@ It uses sudo only to create folders you can't write to. Run it as the user
 that should own the cron job. Running it again updates the files, and you can
 replace the key or keep the saved one.
 
-Needs Python 3.9+ with venv, and cron. On Debian/Ubuntu:
+Needs Python 3.9+ with venv, and cron (for OpenBSD, see below). On Debian/Ubuntu:
 `sudo apt install python3 python3-venv cron`
 
 The only step left is to point your web server at the web folder. An nginx
@@ -67,6 +67,66 @@ server {
 
 The page also checks for new data every 30 minutes, so a tab left open
 stays up to date.
+
+## Install on OpenBSD
+
+The same `install.sh` works on OpenBSD. It needs bash, and doas (or sudo)
+for the steps that need root. As root, once:
+
+```
+pkg_add bash git
+```
+
+Then, as the user that should own the cron job:
+
+```
+git clone https://github.com/lindb88/Garmin-stats.git garmin-stats
+cd garmin-stats
+./install.sh
+```
+
+On OpenBSD the installer uses the system python3 and `py3-requests` from
+packages (installing them with `pkg_add` if missing) instead of a venv, so
+`pkg_add -u` keeps them updated. It also puts `/usr/local/bin` on the cron
+job's PATH, and adds a `server "garmin.home.arpa"` block to
+`/etc/httpd.conf`, then enables and reloads httpd. Use another name with
+`SITE_NAME=garmin.example.lan ./install.sh`, and add the name to your local
+DNS or `/etc/hosts`. The web folder must be under `/var/www`, where httpd is
+chrooted; the default `/var/www/garmin` is fine.
+
+httpd can't set `Cache-Control`, but the page already fetches `stats.json`
+with `cache: "no-store"`, so that's not needed.
+
+### Moving from another server
+
+Copy the settings and the downloaded history first, so the installer keeps
+your key and the first run doesn't download everything again. On the new
+server:
+
+```
+mkdir -p /opt/garmin-stats          # with doas if needed; owned by you
+scp oldhost:/opt/garmin-stats/garmin.env oldhost:/opt/garmin-stats/cache.json /opt/garmin-stats/
+chmod 600 /opt/garmin-stats/garmin.env
+./install.sh                        # press Enter to keep each setting
+```
+
+Then remove the cron job on the old server (see Uninstall) so only one
+server uses the key.
+
+### Password protection with httpd
+
+`htpasswd` is part of OpenBSD. The file must be inside the chroot:
+
+```
+doas htpasswd /var/www/garmin.htpasswd yourname
+doas chown www /var/www/garmin.htpasswd
+doas chmod 400 /var/www/garmin.htpasswd
+```
+
+Add `authenticate "Garmin" with "/garmin.htpasswd"` inside the site's
+`server` block in `/etc/httpd.conf`, then `doas rcctl reload httpd`. Basic
+auth sends the password with every request, so use it with HTTPS
+(acme-client(1)) if the site is reachable from outside your network.
 
 ## Other activities
 
