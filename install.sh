@@ -19,6 +19,9 @@ SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 RUN_USER="$(id -un)"
 RUN_GROUP="$(id -gn)"
 CRON_SCHEDULE="0 */4 * * *"
+OS="$(uname -s)"
+# The site's name in OpenBSD's /etc/httpd.conf (OpenBSD only).
+SITE_NAME="${SITE_NAME:-garmin.home.arpa}"
 
 bold() { printf '\033[1m%s\033[0m\n' "$*"; }
 info() { printf '  %s\n' "$*"; }
@@ -50,7 +53,26 @@ env_set() { # env_set KEY VALUE FILE: change only that line, keep everything els
   mv "$tmp" "$3"
 }
 
-as_root() { if [[ $EUID -eq 0 ]]; then "$@"; else sudo "$@"; fi; }
+as_root() {
+  if [[ $EUID -eq 0 ]]; then "$@"
+  elif command -v sudo >/dev/null; then sudo "$@"
+  elif command -v doas >/dev/null; then doas "$@"
+  else fail "Need root for: $* (install sudo, or set up doas)"; fi
+}
+
+abs_path() { # absolute path that need not exist yet (BSD realpath has no -m)
+  local p="$1" out="" part
+  [[ $p == /* ]] || p="$PWD/$p"
+  local IFS=/
+  for part in $p; do
+    case "$part" in
+      ""|.) ;;
+      ..) out="${out%/*}" ;;
+      *) out="$out/$part" ;;
+    esac
+  done
+  printf '%s\n' "${out:-/}"
+}
 
 make_dir() { # create a folder owned by the run user
   local dir="$1"
@@ -68,16 +90,25 @@ echo
 [[ -f "$SRC_DIR/fetch_stats.py" && -f "$SRC_DIR/web/index.html" ]] \
   || fail "Run this from the unzipped garmin-stats folder."
 
+if [[ $OS == OpenBSD ]]; then
+  # Python and requests come from packages (no venv), so pkg_add -u updates them.
+  if ! command -v python3 >/dev/null || ! python3 -c 'import requests' 2>/dev/null; then
+    info "Installing python3 and py3-requests (needs root)"
+    as_root pkg_add -I python3 py3-requests
+  fi
+fi
 command -v python3 >/dev/null || fail "python3 is not installed. On Debian/Ubuntu: sudo apt install python3 python3-venv"
 python3 -c 'import sys; sys.exit(sys.version_info < (3, 9))' \
   || fail "Python 3.9 or newer is needed (found $(python3 -V 2>&1))."
-python3 -c 'import venv, ensurepip' 2>/dev/null \
-  || fail "Python's venv module is missing. On Debian/Ubuntu: sudo apt install python3-venv"
+if [[ $OS != OpenBSD ]]; then
+  python3 -c 'import venv, ensurepip' 2>/dev/null \
+    || fail "Python's venv module is missing. On Debian/Ubuntu: sudo apt install python3-venv"
+fi
 command -v crontab >/dev/null || fail "crontab is not installed. On Debian/Ubuntu: sudo apt install cron"
 
 # ------------------------------------------------------------ questions
 ask INSTALL_DIR "Folder for the script and your key (private)" "/opt/garmin-stats"
-INSTALL_DIR="$(realpath -m "$INSTALL_DIR")"
+INSTALL_DIR="$(abs_path "$INSTALL_DIR")"
 ENV_FILE="$INSTALL_DIR/garmin.env"
 
 # An existing config supplies the defaults, so pressing Enter keeps it as it is.
@@ -91,7 +122,7 @@ fi
 ask WEB_DIR "Folder your web server serves for this site (public)" "${OLD_WEB_DIR:-/var/www/garmin}"
 ask TZ_NAME "Your time zone" "${OLD_TZ:-Europe/Stockholm}"
 
-WEB_DIR="$(realpath -m "$WEB_DIR")"
+WEB_DIR="$(abs_path "$WEB_DIR")"
 case "$WEB_DIR/" in
   "$INSTALL_DIR/"*) fail "The web folder can't be inside the install folder, or your key would be public." ;;
 esac
@@ -122,9 +153,13 @@ install -m 755 "$SRC_DIR/update.sh" "$INSTALL_DIR/update.sh"
 install -m 644 "$SRC_DIR/garmin.env.example" "$INSTALL_DIR/garmin.env.example"
 [[ -f "$SRC_DIR/README.md" ]] && install -m 644 "$SRC_DIR/README.md" "$INSTALL_DIR/README.md"
 
-info "Setting up Python environment"
-[[ -x "$INSTALL_DIR/.venv/bin/python" ]] || python3 -m venv "$INSTALL_DIR/.venv"
-"$INSTALL_DIR/.venv/bin/pip" install --quiet --upgrade requests
+if [[ $OS == OpenBSD ]]; then
+  info "Using the system python3 with py3-requests"
+else
+  info "Setting up Python environment"
+  [[ -x "$INSTALL_DIR/.venv/bin/python" ]] || python3 -m venv "$INSTALL_DIR/.venv"
+  "$INSTALL_DIR/.venv/bin/pip" install --quiet --upgrade requests
+fi
 
 if [[ ! -f "$ENV_FILE" ]]; then
   info "Saving settings to $ENV_FILE"
@@ -172,9 +207,41 @@ fi
 
 # ------------------------------------------------------------ cron
 bold "Scheduling updates every 4 hours"
-CRON_LINE="$CRON_SCHEDULE $INSTALL_DIR/update.sh >> $INSTALL_DIR/update.log 2>&1 # garmin-stats"
+# OpenBSD's cron PATH lacks /usr/local/bin, where bash and python3 live.
+CRON_PATH=""
+[[ $OS == OpenBSD ]] && CRON_PATH="PATH=/usr/local/bin:/usr/bin:/bin "
+CRON_LINE="$CRON_SCHEDULE $CRON_PATH$INSTALL_DIR/update.sh >> $INSTALL_DIR/update.log 2>&1 # garmin-stats"
 { crontab -l 2>/dev/null | grep -v '# garmin-stats$' || true; echo "$CRON_LINE"; } | crontab -
 info "Added to $RUN_USER's crontab: $CRON_LINE"
+
+# ------------------------------------------------------------ httpd (OpenBSD)
+HTTPD_DONE=""
+if [[ $OS == OpenBSD ]]; then
+  bold "Setting up httpd"
+  case "$WEB_DIR/" in
+    /var/www/*)
+      # httpd is chrooted to /var/www, so its root is the path below that.
+      HTTPD_ROOT="${WEB_DIR#/var/www}"
+      if grep -q "^server \"$SITE_NAME\"" /etc/httpd.conf 2>/dev/null; then
+        info "Keeping your server \"$SITE_NAME\" block in /etc/httpd.conf"
+      else
+        {
+          grep -q '^types' /etc/httpd.conf 2>/dev/null \
+            || printf 'types {\n\tinclude "/usr/share/misc/mime.types"\n}\n\n'
+          printf '\nserver "%s" {\n\tlisten on * port 80\n\troot "%s"\n\tdirectory index "index.html"\n}\n' \
+            "$SITE_NAME" "$HTTPD_ROOT"
+        } | as_root tee -a /etc/httpd.conf >/dev/null
+        info "Added server \"$SITE_NAME\" to /etc/httpd.conf"
+      fi
+      as_root httpd -n >/dev/null || fail "/etc/httpd.conf has an error; check it with: doas httpd -n"
+      as_root rcctl enable httpd >/dev/null
+      if as_root rcctl check httpd >/dev/null; then as_root rcctl reload httpd >/dev/null
+      else as_root rcctl start httpd >/dev/null; fi
+      HTTPD_DONE=yes
+      ;;
+    *) info "$WEB_DIR is outside /var/www, where httpd is chrooted; set up the web server yourself." ;;
+  esac
+fi
 
 # ------------------------------------------------------------ done
 echo
@@ -182,6 +249,16 @@ if [[ $FIRST_RUN == ok ]]; then
   bold "Done. Your site files are in $WEB_DIR"
 else
   bold "Installed, but the first fetch failed. See the message above."
+fi
+if [[ -n $HTTPD_DONE ]]; then
+  cat <<EOF
+
+The site is at http://$SITE_NAME/ (add the name to your DNS or /etc/hosts).
+
+Logs:     $INSTALL_DIR/update.log
+Run now:  $INSTALL_DIR/update.sh
+EOF
+  exit 0
 fi
 cat <<EOF
 
