@@ -191,6 +191,24 @@ def fetch_week_steps(session: requests.Session, week_start: date, today: date) -
     return days
 
 
+def fetch_summary_steps(session: requests.Session, start: date, end: date) -> dict[date, tuple]:
+    """Steps and step goal per day from Garmin's daily summaries, as (steps, goal).
+    These can be more up to date for today than the step statistics."""
+    result: dict[date, tuple] = {}
+    chunk_start = start
+    while chunk_start <= end:
+        chunk_end = min(chunk_start + timedelta(days=RANGE_DAYS - 1), end)
+        body = api_get(session, "/usersummary-service/v2/dailysummaries",
+                       {"startDate": chunk_start.isoformat(), "endDate": chunk_end.isoformat()}) or {}
+        for day in (body.get("data") or []) if isinstance(body, dict) else body:
+            if isinstance(day, dict) and day.get("calendarDate"):
+                steps = (day.get("movement") or {}).get("steps") or {}
+                result[date.fromisoformat(day["calendarDate"][:10])] = (number(steps.get("value")),
+                                                                        number(steps.get("goal")))
+        chunk_start = chunk_end + timedelta(days=1)
+    return result
+
+
 def fetch_daily_steps(session: requests.Session, start: date, end: date) -> dict[date, int]:
     steps: dict[date, int] = {}
     chunk_start = start
@@ -690,6 +708,31 @@ def main() -> int:
         except requests.RequestException as err:
             print(f"  Couldn't fetch this week's steps per day: {err}")
             week_steps = []
+
+        # Garmin's step statistics can lag behind for today, while its daily
+        # summary already has the latest synced count. Steps only go up during
+        # a day, so for the last week the higher of the two is used.
+        week_start = periods(today)["week"][0]
+        try:
+            fresh = fetch_summary_steps(session, min(week_start, today - timedelta(days=6)), today)
+        except requests.RequestException as err:
+            print(f"  Couldn't fetch the daily summaries for steps: {err}")
+            fresh = {}
+        stats_today = daily_steps.get(today)
+        for day, (count, _goal) in fresh.items():
+            if count is not None and count > (daily_steps.get(day) or 0):
+                daily_steps[day] = int(count)
+        for row in week_steps:
+            count, goal = fresh.get(date.fromisoformat(row["date"]), (None, None))
+            if count is not None and count > (row["steps"] or 0):
+                row["steps"] = int(count)
+            if row["goal"] is None and goal is not None:
+                row["goal"] = int(goal)
+        summary_today = fresh.get(today, (None, None))[0]
+        if summary_today is not None and summary_today != stats_today:
+            print(f"  Steps today: {stats_today} in Garmin's step statistics, "
+                  f"{int(summary_today)} in its daily summary; using {daily_steps.get(today)}")
+        save_cache(activities, daily_steps, recovery)
         extras = fetch_extras(session, today)
 
     stats = build_stats(activities, daily_steps, today)
