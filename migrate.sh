@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Set up the Garmin stats site on a new Debian server, with Apache and HTTPS.
 #
-# Run it on the NEW server, as root, from a clone of the repository:
+# Run it on the NEW server, as root. It downloads everything else itself:
 #
-#   apt install -y git
-#   git clone https://github.com/lindb88/Garmin-stats.git /opt/garmin-stats-src
-#   cd /opt/garmin-stats-src
+#   apt install -y curl
+#   curl -fsSLO https://raw.githubusercontent.com/lindb88/Garmin-stats/main/migrate.sh
 #   bash migrate.sh
 #
 # Before you start, point the domain's DNS (an A record, and AAAA if you use
@@ -16,8 +15,9 @@
 #   1. install Apache, Python, cron and certbot
 #   2. copy your settings (API key) and downloaded history from the old server
 #      over SSH, if you name one; otherwise it asks for your key
-#   3. install the site with install.sh (script in /opt/garmin-stats, page in
-#      /var/www/garmin, updates every 4 hours)
+#   3. download the site from GitHub (a plain archive, no git) and install it
+#      (script in /opt/garmin-stats, page in /var/www/garmin, updates every 4
+#      hours; later versions are installed with /opt/garmin-stats/upgrade.sh)
 #   4. set up an Apache site for the domain and get a free Let's Encrypt
 #      certificate, with http:// sent on to https://
 #   5. check that the site answers
@@ -31,6 +31,7 @@ if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
+ARCHIVE_URL="${GARMIN_STATS_ARCHIVE:-https://github.com/lindb88/Garmin-stats/archive/refs/heads/main.tar.gz}"
 INSTALL_DIR="/opt/garmin-stats"
 WEB_DIR="/var/www/garmin"
 OLD_INSTALL_DIR="/opt/garmin-stats"   # where the files are on the old server
@@ -58,8 +59,6 @@ bold "Garmin stats: set up on $(hostname)"
 
 # ------------------------------------------------------------ checks
 [[ $EUID -eq 0 ]] || fail "Run this as root (for example: sudo bash migrate.sh)."
-[[ -f "$SRC_DIR/install.sh" && -f "$SRC_DIR/web/index.html" ]] \
-  || fail "Run this from the garmin-stats folder (a clone of the repository)."
 [[ -f /etc/debian_version ]] || warn "This doesn't look like Debian; the package steps may not work."
 
 ask DOMAIN "Address for the site" "garmin.lindb.net"
@@ -80,6 +79,17 @@ info "Apache, Python, cron and certbot are installed."
 
 if command -v ufw >/dev/null && ufw status 2>/dev/null | grep -q "Status: active"; then
   ufw allow "WWW Full" >/dev/null && info "Opened ports 80 and 443 in the ufw firewall."
+fi
+
+# The site's files: next to this script if they're there (an unpacked copy),
+# otherwise downloaded from GitHub into a temporary folder.
+if [[ ! -f "$SRC_DIR/install.sh" || ! -f "$SRC_DIR/web/index.html" ]]; then
+  SRC_DIR="$(mktemp -d)"
+  trap 'rm -rf "$SRC_DIR"' EXIT
+  curl -fsSL --retry 3 "$ARCHIVE_URL" | tar -xz -C "$SRC_DIR" --strip-components=1 \
+    || fail "Couldn't download the site from $ARCHIVE_URL"
+  [[ -f "$SRC_DIR/install.sh" ]] || fail "The download doesn't look like the Garmin stats site."
+  info "Downloaded the newest version of the site."
 fi
 
 # ------------------------------------------------------------ 2. settings from old server
@@ -224,8 +234,9 @@ else
 fi
 cat <<EOF
 
-  Updates:  every 4 hours (root's crontab), log in $INSTALL_DIR/update.log
-  Update now:  $INSTALL_DIR/update.sh
+  Data updates:  every 4 hours (root's crontab), log in $INSTALL_DIR/update.log
+  Update data now:  $INSTALL_DIR/update.sh
+  Install a newer version of the site:  $INSTALL_DIR/upgrade.sh
 
   On the old server, when you're happy with the new one:
     - stop its updates:    crontab -l | grep -v '# garmin-stats\$' | crontab -

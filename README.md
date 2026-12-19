@@ -14,6 +14,7 @@ refreshed every 4 hours by a cron job.
 garmin-stats/
 ├── install.sh           sets everything up (start here)
 ├── migrate.sh           sets up a new server with Apache and HTTPS (see below)
+├── upgrade.sh           installs the newest version from GitHub, keeping your settings
 ├── fetch_stats.py       fetches data from Garmin and writes stats.json
 ├── update.sh            runs fetch_stats.py with your settings (cron calls this)
 ├── garmin.env.example   settings template: API key, web folder, time zone
@@ -97,11 +98,13 @@ key and downloaded history over from the old server.
 **On the new server, as root:**
 
 ```
-apt install -y git
-git clone https://github.com/lindb88/Garmin-stats.git /opt/garmin-stats-src
-cd /opt/garmin-stats-src
+apt install -y curl
+curl -fsSLO https://raw.githubusercontent.com/lindb88/Garmin-stats/main/migrate.sh
 bash migrate.sh
 ```
+
+No git is needed: the script downloads the rest of the site from GitHub as a
+plain archive.
 
 It asks for the address (default `garmin.lindb.net`), the old server
 (default `root@ghost`, or type `none`), an email for certificate expiry
@@ -109,13 +112,16 @@ notices (optional) and your time zone. Then it installs everything, gets the
 certificate, sends `http://` on to `https://`, and checks that the site
 answers. Running it again is safe.
 
-Later updates on the new server:
+To install a newer version of the site later:
 
 ```
-cd /opt/garmin-stats-src
-git pull
-bash install.sh
+/opt/garmin-stats/upgrade.sh
 ```
+
+It downloads the newest version from GitHub and installs it, keeping your
+settings, history and update schedule. It replaces `fetch_stats.py` and
+`index.html`, so features you add from `FEATURES.md` need to be in the
+GitHub repository too, or they are lost on the next upgrade.
 
 **On the old server, once the new one works**
 

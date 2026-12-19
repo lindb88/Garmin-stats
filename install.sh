@@ -119,6 +119,7 @@ make_dir "$INSTALL_DIR"
 install -m 755 "$SRC_DIR/fetch_stats.py" "$INSTALL_DIR/fetch_stats.py"
 install -m 755 "$SRC_DIR/update.sh" "$INSTALL_DIR/update.sh"
 [[ -f "$SRC_DIR/explore.py" ]] && install -m 755 "$SRC_DIR/explore.py" "$INSTALL_DIR/explore.py"
+[[ -f "$SRC_DIR/upgrade.sh" ]] && install -m 755 "$SRC_DIR/upgrade.sh" "$INSTALL_DIR/upgrade.sh"
 install -m 644 "$SRC_DIR/garmin.env.example" "$INSTALL_DIR/garmin.env.example"
 [[ -f "$SRC_DIR/README.md" ]] && install -m 644 "$SRC_DIR/README.md" "$INSTALL_DIR/README.md"
 
