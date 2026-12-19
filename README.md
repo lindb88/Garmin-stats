@@ -13,6 +13,7 @@ refreshed every 4 hours by a cron job.
 ```
 garmin-stats/
 ├── install.sh           sets everything up (start here)
+├── migrate.sh           sets up a new server with Apache and HTTPS (see below)
 ├── fetch_stats.py       fetches data from Garmin and writes stats.json
 ├── update.sh            runs fetch_stats.py with your settings (cron calls this)
 ├── garmin.env.example   settings template: API key, web folder, time zone
@@ -76,6 +77,65 @@ three most-trained other activities each get their own colour, and the rest
 share one grey "Övrigt" slice, with a list of what it contains under the
 chart. To give an activity its own card instead, add its Garmin type to
 `CATEGORY_TYPES` near the top of `fetch_stats.py`.
+
+## Moving to a new server
+
+`migrate.sh` sets the site up on a new Debian server with Apache and HTTPS
+(a free Let's Encrypt certificate that renews by itself), and brings your API
+key and downloaded history over from the old server.
+
+**Before you start**
+
+- Point the new address at the new server: an A record for, say,
+  `garmin.lindb.net` with the new server's public IP address.
+- Make sure ports 80 and 443 reach the new server (open them in any router
+  or firewall in front of it). Let's Encrypt checks the address over port 80.
+- The new server needs to reach the old one over SSH, as a user that can
+  read `/opt/garmin-stats` there (for example `root@ghost`). If it can't, the
+  script asks for your API key instead and downloads the history again.
+
+**On the new server, as root:**
+
+```
+apt install -y git
+git clone https://github.com/lindb88/Garmin-stats.git /opt/garmin-stats-src
+cd /opt/garmin-stats-src
+bash migrate.sh
+```
+
+It asks for the address (default `garmin.lindb.net`), the old server
+(default `root@ghost`, or type `none`), an email for certificate expiry
+notices (optional) and your time zone. Then it installs everything, gets the
+certificate, sends `http://` on to `https://`, and checks that the site
+answers. Running it again is safe.
+
+Later updates on the new server:
+
+```
+cd /opt/garmin-stats-src
+git pull
+bash install.sh
+```
+
+**On the old server, once the new one works**
+
+Stop its updates, so only one server talks to Garmin:
+
+```
+crontab -l | grep -v '# garmin-stats$' | crontab -
+```
+
+Send visitors from the old address on to the new one. If the old site was
+set up as `/etc/apache2/conf-available/garmin.conf` (an `Alias /garmin ...`),
+replace that file's contents with one redirect:
+
+```
+echo 'RedirectMatch permanent "^/garmin(/.*)?$" "https://garmin.lindb.net$1"' > /etc/apache2/conf-available/garmin.conf
+apache2ctl configtest && systemctl reload apache2
+```
+
+Your API key and history stay in `/opt/garmin-stats` on the old server until
+you delete them (`rm -rf /opt/garmin-stats /var/www/garmin`).
 
 ## Garmin attribution
 
