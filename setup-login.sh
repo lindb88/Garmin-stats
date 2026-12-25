@@ -57,7 +57,7 @@ env_set() { # change one setting in garmin.env, keeping every other line
 HERE="$(cd "$(dirname "$0")" && pwd)"
 INSTALL_DIR="${INSTALL_DIR:-$([[ -f "$HERE/garmin.env" ]] && echo "$HERE" || echo /opt/garmin-stats)}"
 ENV_FILE="$INSTALL_DIR/garmin.env"
-[[ -f "$ENV_FILE" ]] || fail "No settings in $ENV_FILE. Install the site first (install.sh or migrate.sh)."
+[[ -f "$ENV_FILE" ]] || fail "No settings in $ENV_FILE. Install the site first (setup-server.sh or install.sh)."
 WEB_DIR="$(env_get WEB_DIR)"
 [[ -n "$WEB_DIR" && -f "$WEB_DIR/index.html" ]] || fail "The site isn't in $WEB_DIR. Install the site first."
 [[ -f "$WEB_DIR/private/index.html" && -f "$WEB_DIR/login.html" ]] \

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Set up the Garmin stats site on a new Debian server, with Apache and HTTPS.
+# Set up the Garmin stats site on a Debian server, with Apache and HTTPS.
 #
-# Run it on the NEW server, as root. It downloads everything else itself:
+# Run it on the server, as root. It downloads everything else itself:
 #
 #   apt install -y curl
-#   curl -fsSLO https://raw.githubusercontent.com/lindb88/Garmin-stats/main/migrate.sh
-#   bash migrate.sh
+#   curl -fsSLO https://raw.githubusercontent.com/lindb88/Garmin-stats/main/setup-server.sh
+#   bash setup-server.sh
 #
 # Before you start, point the domain's DNS (an A record, and AAAA if you use
 # IPv6) at the new server, and make sure ports 80 and 443 reach it. The
@@ -13,8 +13,8 @@
 #
 # It will:
 #   1. install Apache, Python, cron and certbot
-#   2. copy your settings (API key) and downloaded history from the old server
-#      over SSH, if you name one; otherwise it asks for your key
+#   2. ask for your API key (or, when moving from another server, copy the key
+#      and downloaded history from it over SSH)
 #   3. download the site from GitHub (a plain archive, no git) and install it
 #      (script in /opt/garmin-stats, page in /var/www/garmin, updates every 4
 #      hours; later versions are installed with /opt/garmin-stats/upgrade.sh)
@@ -24,9 +24,9 @@
 #
 # Safe to run again: each step checks what is already in place.
 # Answers can be given ahead of time:
-#   DOMAIN=garmin.lindb.net OLD_SERVER=root@oldserver EMAIL=you@example.com bash migrate.sh
+#   DOMAIN=garmin.lindb.net OLD_SERVER=root@oldserver EMAIL=you@example.com bash setup-server.sh
 
-# Re-run with bash if started with sh (e.g. "sh migrate.sh").
+# Re-run with bash if started with sh (e.g. "sh setup-server.sh").
 if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
 set -euo pipefail
 
@@ -58,7 +58,7 @@ yes_no() { # yes_no "Question" default(y/n) -> exit status
 bold "Garmin stats: set up on $(hostname)"
 
 # ------------------------------------------------------------ checks
-[[ $EUID -eq 0 ]] || fail "Run this as root (for example: sudo bash migrate.sh)."
+[[ $EUID -eq 0 ]] || fail "Run this as root (for example: sudo bash setup-server.sh)."
 [[ -f /etc/debian_version ]] || warn "This doesn't look like Debian; the package steps may not work."
 
 ask DOMAIN "Address for the site" "garmin.lindb.net"
@@ -145,7 +145,7 @@ unset KEY
 bold "4/5 Apache site for $DOMAIN"
 SITE_CONF="/etc/apache2/sites-available/$DOMAIN.conf"
 cat > "$SITE_CONF" <<EOF
-# Garmin stats site. Written by migrate.sh; certbot adds the HTTPS version
+# Garmin stats site. Written by setup-server.sh; certbot adds the HTTPS version
 # in $DOMAIN-le-ssl.conf and sends http:// visitors on to https://.
 <VirtualHost *:80>
     ServerName $DOMAIN
