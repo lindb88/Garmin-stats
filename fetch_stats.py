@@ -57,6 +57,9 @@ REFRESH_DAYS = 60       # each run re-fetches this many recent days; older days 
 RECOVERY_RECHECK_DAYS = 2  # sleep and Body Battery: also re-fetch today and the 2 days before
 RANGE_DAYS = 7          # sleep and Body Battery are asked for a week at a time (tested to work)
 RECOVERY_VERSION = 2    # days saved by older versions are fetched once more
+# Apache's login for /private/ (written by setup-login.sh). Private data is only
+# written while it's switched on.
+LOGIN_CONF = os.environ.get("GARMIN_LOGIN_CONF") or "/etc/apache2/conf-enabled/garmin-login.conf"
 STEPS_CHUNK_DAYS = 28   # ask for steps in small date ranges to stay under API range limits
 EMPTY_CHUNKS_TO_STOP = 13  # history search stops after ~1 year with no step data
 EARLIEST_DATE = date(2005, 1, 1)
@@ -620,10 +623,13 @@ def build_stats(activities: list[dict], daily_steps: dict[date, int], today: dat
     }
 
 
-# ---------------------------------------------------------------- extra features
-# Optional features from FEATURES.md go here. Each one is a function that gets
-# (session, today) and returns data for the page. Paste the function just above
-# the "<<<" line, then add it to EXTRA_FEATURES as ("name", function_name).
+# ---------------------------------------------------------------- private features
+# Data for the logged-in section only: it's written to private/private.json in
+# the web folder, never to the public stats.json, and only once the login has
+# been set up with setup-login.sh (PRIVATE_SECTION=on in garmin.env).
+# Each feature is a function that gets (session, today) and returns data. To add
+# one (see FEATURES.md), paste its function just above the "<<<" line, then add
+# it to EXTRA_FEATURES as ("name", function_name).
 
 DAILY_SUMMARIES_PATH = "/usersummary-service/v2/dailysummaries"
 _daily_summaries: dict[str, dict] | None = None
@@ -654,11 +660,176 @@ def week_dates(today: date) -> list[str]:
     return [(start + timedelta(days=i)).isoformat() for i in range(7)]
 
 
+HRV_RANGE_PATH = "/hrv-service/hrv/daily/{start}/{end}"
+
+
+def fetch_hrv_week(session, today):
+    """Overnight HRV for each day this week, with Garmin's status and your normal range."""
+    days = week_dates(today)
+    body = api_get(session, HRV_RANGE_PATH.format(start=days[0], end=today.isoformat())) or {}
+    found = {}
+    for s in body.get("hrvSummaries") or []:
+        baseline = s.get("baseline") or {}
+        found[s.get("calendarDate")] = {
+            "last_night": s.get("lastNightAvg"),
+            "weekly_avg": s.get("weeklyAvg"),
+            "status": s.get("status"),
+            "normal_low": baseline.get("balancedLow"),
+            "normal_high": baseline.get("balancedUpper"),
+        }
+    return [{"date": d, **found.get(d, {})} for d in days]
+
+
+def fetch_resting_hr(session, today):
+    """Resting heart rate for each of the last 30 days."""
+    summaries = recent_daily_summaries(session, today)
+    start = (today - timedelta(days=29)).isoformat()
+    return [
+        {"date": day, "bpm": (summaries[day].get("heartRate") or {}).get("restingValue")}
+        for day in sorted(summaries) if day >= start
+    ]
+
+
+def fetch_sleep_stages(session, today):
+    """Deep, light, REM and awake time for each night this week, plus Garmin's sleep need."""
+    days = week_dates(today)
+    nights = api_get(session, SLEEP_RANGE_PATH, {"startDate": days[0], "endDate": today.isoformat()}) or []
+    found = {}
+    for n in nights if isinstance(nights, list) else []:
+        found[n.get("calendarDate")] = {
+            "deep_s": n.get("deepSleepSeconds"),
+            "light_s": n.get("lightSleepSeconds"),
+            "rem_s": n.get("remSleepSeconds"),
+            "awake_s": n.get("awakeSleepSeconds"),
+            "slept_s": n.get("sleepTimeSeconds"),
+            "need_min": (n.get("sleepNeed") or {}).get("actual"),
+        }
+    return [{"date": d, **found.get(d, {})} for d in days]
+
+
+def fetch_stress_week(session, today):
+    """Average stress and how the day was split between rest and low, medium and high stress."""
+    summaries = recent_daily_summaries(session, today)
+    result = []
+    for day in week_dates(today):
+        stress = (summaries.get(day) or {}).get("stress") or {}
+        result.append({
+            "date": day,
+            "avg": stress.get("avgLevel"),
+            "rest": stress.get("restProportion"),
+            "low": stress.get("lowStressProportion"),
+            "medium": stress.get("mediumStressProportion"),
+            "high": stress.get("highStressProportion"),
+            "rating": stress.get("qualifier"),
+        })
+    return result
+
+
+def fetch_intensity_week(session, today):
+    """Intensity minutes per day this week and the weekly goal."""
+    summaries = recent_daily_summaries(session, today)
+    days, goal = [], None
+    for day in week_dates(today):
+        im = (summaries.get(day) or {}).get("intensityMinutes") or {}
+        goal = im.get("goal") or goal
+        days.append({"date": day, "moderate": im.get("moderate"), "vigorous": im.get("vigorous")})
+    return {"goal": goal, "days": days}
+
+
+def fetch_workouts_week(session, today):
+    """Every workout this week with heart rate, training load, training effect and time in each heart rate zone."""
+    start = week_dates(today)[0]
+    activities = api_get(session, ACTIVITIES_PATH, {
+        "start": 0, "limit": 100, "startDate": start, "endDate": today.isoformat()}) or []
+    workouts = []
+    for a in activities:
+        workouts.append({
+            "start": str(a.get("startTimeLocal") or "")[:16],
+            "type": (a.get("activityType") or {}).get("typeKey", ""),
+            "duration_s": int(a.get("duration") or 0),
+            "distance_km": round((a.get("distance") or 0) / 1000, 2),
+            "avg_hr": number(a.get("averageHR")),
+            "max_hr": number(a.get("maxHR")),
+            "calories": number(a.get("calories")),
+            "training_load": number(a.get("activityTrainingLoad")),
+            "aerobic_effect": number(a.get("aerobicTrainingEffect")),
+            "anaerobic_effect": number(a.get("anaerobicTrainingEffect")),
+            "effect_label": a.get("trainingEffectLabel"),
+            "zones_s": [number(a.get(f"hrTimeInZone_{z}")) or 0 for z in range(1, 6)],
+        })
+    return sorted(workouts, key=lambda w: w["start"])
+
+
+FITNESS_AGE_PATH = "/fitnessage-service/fitnessage/v2/{day}"
+
+
+def fetch_fitness_age(session, today):
+    """Garmin's fitness age, your actual age, and the fitness age Garmin says you could reach."""
+    body = api_get(session, FITNESS_AGE_PATH.format(day=today.isoformat())) or {}
+    one_decimal = lambda v: round(v, 1) if v is not None else None  # noqa: E731
+    return {
+        "fitness_age": one_decimal(number(body.get("fitnessAge"))),
+        "age": number(body.get("chronologicalAge")),
+        "achievable": one_decimal(number(body.get("achievableFitnessAge"))),
+        "previous": one_decimal(number(body.get("previousFitnessAge"))),
+    }
+
+
+def fetch_daily_details(session, today):
+    """Calories, floors, blood oxygen (SpO2) and breathing rate for each day this week."""
+    summaries = recent_daily_summaries(session, today)
+    result = []
+    for day in week_dates(today):
+        s = summaries.get(day) or {}
+        movement = s.get("movement") or {}
+        result.append({
+            "date": day,
+            "calories": (s.get("calories") or {}).get("burnedTotal"),
+            "active_calories": (s.get("calories") or {}).get("burnedActive"),
+            "floors": (movement.get("floorsAscended") or {}).get("value"),
+            "spo2": (s.get("pulseOx") or {}).get("avgValue"),
+            "breaths": (s.get("respiration") or {}).get("avgValue"),
+        })
+    return result
+
+
+WEIGHT_PATH = "/weight-service/weight/range/{start}/{end}"
+WEIGHT_GOAL_PATH = "/goal-service/goal/user/effective/weightgoal/{start}/{end}"
+
+
+def fetch_weight(session, today):
+    """Weigh-ins from the last 12 months and your weight goal. Garmin uses grams; converted to kg."""
+    start = (today - timedelta(days=365)).isoformat()
+    body = api_get(session, WEIGHT_PATH.format(start=start, end=today.isoformat()), {"includeAll": "true"}) or {}
+    entries = []
+    for day in body.get("dailyWeightSummaries") or []:
+        latest = day.get("latestWeight") or {}
+        if latest.get("weight"):
+            entries.append({"date": day.get("summaryDate"), "kg": round(latest["weight"] / 1000, 1)})
+    entries.sort(key=lambda e: e["date"])
+
+    goal = None
+    goals = api_get(session, WEIGHT_GOAL_PATH.format(start=start, end=today.isoformat())) or {}
+    for g in goals.get("userGoals") or []:
+        if g.get("userGoalType") == "WEIGHT_GRAMS" and g.get("goalValue"):
+            goal = round(g["goalValue"] / 1000, 1)
+    return {"entries": entries, "goal_kg": goal}
+
+
 # <<< Paste feature functions above this line.
 
 
 EXTRA_FEATURES = [
-    # ("hrv_week", fetch_hrv_week),
+    ("hrv_week", fetch_hrv_week),
+    ("resting_hr", fetch_resting_hr),
+    ("sleep_stages", fetch_sleep_stages),
+    ("stress_week", fetch_stress_week),
+    ("intensity_week", fetch_intensity_week),
+    ("workouts_week", fetch_workouts_week),
+    ("fitness_age", fetch_fitness_age),
+    ("daily_details", fetch_daily_details),
+    ("weight", fetch_weight),
+    # ("my_feature", fetch_my_feature),
 ]
 
 
@@ -733,11 +904,19 @@ def main() -> int:
             print(f"  Steps today: {stats_today} in Garmin's step statistics, "
                   f"{int(summary_today)} in its daily summary; using {daily_steps.get(today)}")
         save_cache(activities, daily_steps, recovery)
-        extras = fetch_extras(session, today)
+        # Health data is only fetched once the private section is protected:
+        # setup-login.sh sets PRIVATE_SECTION=on after checking the login, and
+        # Apache's login configuration must be switched on as well.
+        private_on = os.environ.get("PRIVATE_SECTION") == "on"
+        if private_on and not Path(LOGIN_CONF).exists():
+            print(f"  The private section is switched on, but {LOGIN_CONF} isn't, so no private "
+                  "data is written. Run setup-login.sh on this server.")
+            private_on = False
+        extras = fetch_extras(session, today) if private_on else {}
 
     stats = build_stats(activities, daily_steps, today)
     stats["steps_week_days"] = week_steps
-    stats.update(extras)
+    stats["login"] = private_on  # the public page shows a "Logga in" button
     stats["recovery_days"] = [
         {"date": d, "sleep_s": row.get("sleep_s"), "sleep_score": row.get("sleep_score"),
          "bb_high": row.get("bb_high")}
@@ -749,6 +928,15 @@ def main() -> int:
         debug_file.write_text(json.dumps(DEBUG_SAMPLES, indent=2, default=str))
         debug_file.chmod(0o600)
         print(f"Saved sample responses to {debug_file}")
+
+    if private_on:
+        private_file = OUTPUT_FILE.parent / "private" / "private.json"
+        private_file.parent.mkdir(parents=True, exist_ok=True)
+        extras["generated_at"] = stats["generated_at"]
+        tmp = private_file.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(extras, indent=2))
+        tmp.chmod(0o644)  # Apache reads it; the login protects it
+        tmp.replace(private_file)
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     tmp = OUTPUT_FILE.with_suffix(".json.tmp")

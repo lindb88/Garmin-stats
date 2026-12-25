@@ -102,6 +102,9 @@ elif [[ -n "$OLD_SERVER" ]]; then
   info "Copying from $OLD_SERVER (you may be asked for its password)..."
   if scp -q -o ConnectTimeout=15 "$OLD_SERVER:$OLD_INSTALL_DIR/garmin.env" "$INSTALL_DIR/garmin.env"; then
     chmod 600 "$INSTALL_DIR/garmin.env"
+    # The login isn't set up on this server yet, so the private data stays off
+    # until setup-login.sh has protected it here.
+    sed -i 's/^PRIVATE_SECTION=.*/PRIVATE_SECTION=off/' "$INSTALL_DIR/garmin.env"
     info "Copied your settings and API key."
     if scp -q -o ConnectTimeout=15 "$OLD_SERVER:$OLD_INSTALL_DIR/cache.json" "$INSTALL_DIR/cache.json"; then
       chmod 600 "$INSTALL_DIR/cache.json"
@@ -237,6 +240,7 @@ cat <<EOF
   Data updates:  every 4 hours (root's crontab), log in $INSTALL_DIR/update.log
   Update data now:  $INSTALL_DIR/update.sh
   Install a newer version of the site:  $INSTALL_DIR/upgrade.sh
+  Logged-in section (health details):  $INSTALL_DIR/setup-login.sh
 
   On the old server, when you're happy with the new one:
     - stop its updates:    crontab -l | grep -v '# garmin-stats\$' | crontab -

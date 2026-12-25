@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Logga in · Min träningsstatistik</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4; --surface-1: #ffffff; --border: #e4e4e0;
+    --text-primary: #191919; --text-secondary: #666666; --error-bg: #fde8e8; --error-text: #8a1c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111; --surface-1: #191919; --border: #2c2c2c;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --error-bg: #3a1717; --error-text: #ffb4b4;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 20px;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--surface-0); color: var(--text-primary);
+  }
+  main { width: 100%; max-width: 360px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
+  .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .lang button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+  form { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 0 0 6px; }
+  input[type=text], input[type=password] {
+    width: 100%; font: inherit; color: var(--text-primary); background: var(--surface-0);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px;
+  }
+  input:focus { outline: 2px solid var(--text-secondary); outline-offset: 1px; }
+  button.submit {
+    width: 100%; font: inherit; font-weight: 700; padding: 11px; border: 0; border-radius: 8px; cursor: pointer;
+    background: var(--text-primary); color: var(--surface-1);
+  }
+  .error { background: var(--error-bg); color: var(--error-text); border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; font-size: 14px; }
+  .note { color: var(--text-secondary); font-size: 13px; margin-top: 14px; text-align: center; }
+  .note a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1 data-i18n="heading">Logga in</h1>
+    <div class="lang" role="group" data-i18n-aria="language" aria-label="Språk">
+      <button type="button" data-lang="sv" aria-pressed="true">SV</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+  <!-- Apache's form login (mod_auth_form) checks these fields; see setup-login.sh. -->
+  <form method="POST" action="dologin">
+    <div class="error" id="failed" data-i18n="failed" hidden>Fel användarnamn eller lösenord.</div>
+    <label for="user" data-i18n="user">Användarnamn</label>
+    <input type="text" id="user" name="httpd_username" autocomplete="username" autocapitalize="none" required autofocus>
+    <label for="password" data-i18n="password">Lösenord</label>
+    <input type="password" id="password" name="httpd_password" autocomplete="current-password" required>
+    <button class="submit" type="submit" data-i18n="submit">Logga in</button>
+  </form>
+  <p class="note"><a href="./" data-i18n="back">Tillbaka till statistiken</a></p>
+</main>
+<script>
+const TEXT = {
+  sv: { title: "Logga in · Min träningsstatistik", heading: "Logga in", language: "Språk",
+        user: "Användarnamn", password: "Lösenord", submit: "Logga in",
+        failed: "Fel användarnamn eller lösenord.", back: "Tillbaka till statistiken" },
+  en: { title: "Log in · My training stats", heading: "Log in", language: "Language",
+        user: "Username", password: "Password", submit: "Log in",
+        failed: "Wrong username or password.", back: "Back to the stats" },
+};
+let lang = "sv";
+try { if (localStorage.getItem("garmin-lang") in TEXT) lang = localStorage.getItem("garmin-lang"); } catch (err) {}
+
+function apply() {
+  document.documentElement.lang = lang;
+  document.title = TEXT[lang].title;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = TEXT[lang][el.dataset.i18n]; });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => el.setAttribute("aria-label", TEXT[lang][el.dataset.i18nAria]));
+  document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+}
+document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("garmin-lang", lang); } catch (err) {}
+  apply();
+}));
+// Apache sends a failed login back here with ?failed=1.
+document.getElementById("failed").hidden = !new URLSearchParams(location.search).has("failed");
+apply();
+</script>
+</body>
+</html>

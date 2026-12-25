@@ -55,6 +55,9 @@
   .lang { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
   .lang button { border: 0; background: var(--surface-1); color: var(--text-secondary); font: inherit; font-size: 12px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); }
+  .title-actions { display: flex; align-items: center; gap: 8px; }
+  .account { font-size: 13px; font-weight: 600; color: var(--text-primary); text-decoration: none; background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 3px 10px; white-space: nowrap; }
+  .account:hover { border-color: var(--text-secondary); }
   @media (max-width: 560px) { .title-row { justify-content: space-between; } }
   header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
   h1 { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
@@ -167,9 +170,12 @@
     <div>
       <div class="title-row">
         <h1 data-i18n="heading">Min träning</h1>
-        <div class="lang" role="group" data-i18n-aria="language" aria-label="Språk">
-          <button type="button" data-lang="sv" aria-pressed="true">SV</button>
-          <button type="button" data-lang="en" aria-pressed="false">EN</button>
+        <div class="title-actions">
+          <div class="lang" role="group" data-i18n-aria="language" aria-label="Språk">
+            <button type="button" data-lang="sv" aria-pressed="true">SV</button>
+            <button type="button" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <a class="account" id="accountLink" hidden></a>
         </div>
       </div>
       <!-- Garmin's API brand guidelines ask for the data source to be named next to the heading. -->
@@ -221,6 +227,94 @@
     <div class="cmp-note" id="stepsDayNote"></div>
   </section>
 
+  <section class="card recovery" id="hrvCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="hrv.title">HRV denna vecka</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="day">Dag</th><th data-i18n="hrv.lastNight">Natten</th><th data-i18n="hrv.weekAvg">Snitt 7 d</th><th data-i18n="hrv.status">Status</th></tr></thead>
+      <tbody id="hrvRows"></tbody>
+    </table></div>
+    <div class="cmp-note" id="hrvNote"></div>
+  </section>
+
+  <section class="card" id="restingHrCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="rhr.title">Vilopuls, senaste 30 dagarna</h2>
+    <div class="steps-row" id="restingHrTiles"></div>
+    <div id="restingHrChart" style="margin-top:16px"></div>
+  </section>
+
+  <section class="card recovery" id="sleepStagesCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="stages.title">Sömnfaser denna vecka</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="stages.night">Natten före</th><th class="barcell" data-i18n="stages.stages">Faser</th><th data-i18n="stages.slept">Sov</th><th data-i18n="stages.need">Behov</th></tr></thead>
+      <tbody id="sleepStagesRows"></tbody>
+    </table></div>
+    <div class="cmp-note">
+      <span class="swatch" style="background:var(--run)"></span><span data-i18n="stages.deep">Djup</span>
+      <span class="swatch" style="background:var(--accent)"></span><span data-i18n="stages.rem">REM</span>
+      <span class="swatch" style="background:var(--walk)"></span><span data-i18n="stages.light">Lätt</span>
+      <span class="swatch" style="background:var(--track)"></span><span data-i18n="stages.awake">Vaken</span>
+      · <span data-i18n="stages.note">”Behov” är hur mycket sömn Garmin föreslog den natten.</span>
+    </div>
+  </section>
+
+  <section class="card recovery" id="stressCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="stress.title">Stress denna vecka</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="day">Dag</th><th data-i18n="stress.avg">Snitt</th><th class="barcell" data-i18n="stress.split">Fördelning</th><th data-i18n="stress.rating">Bedömning</th></tr></thead>
+      <tbody id="stressRows"></tbody>
+    </table></div>
+    <div class="cmp-note">
+      <span class="swatch" style="background:var(--run)"></span><span data-i18n="stress.rest">Vila</span>
+      <span class="swatch" style="background:var(--walk)"></span><span data-i18n="stress.low">Låg</span>
+      <span class="swatch" style="background:var(--strength)"></span><span data-i18n="stress.medium">Medel</span>
+      <span class="swatch" style="background:var(--bike)"></span><span data-i18n="stress.high">Hög</span>
+      · <span data-i18n="stress.note">Garmins stressnivå går från 0 till 100.</span>
+    </div>
+  </section>
+
+  <section class="card recovery" id="intensityCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="im.title">Intensitetsminuter denna vecka</h2>
+    <div id="intensityTotal"></div>
+    <div style="overflow-x:auto;margin-top:12px"><table>
+      <thead><tr><th data-i18n="day">Dag</th><th data-i18n="im.moderate">Måttlig</th><th data-i18n="im.vigorous">Hög</th><th data-i18n="im.counts">Räknas som</th></tr></thead>
+      <tbody id="intensityRows"></tbody>
+    </table></div>
+    <div class="cmp-note" data-i18n="im.note">Precis som hos Garmin räknas minuter med hög intensitet dubbelt mot veckomålet.</div>
+  </section>
+
+  <section class="card recovery" id="workoutsCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="wo.title">Träningspass denna vecka</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="wo.when">När</th><th data-i18n="activity">Aktivitet</th><th data-i18n="time">Tid</th><th class="hide-xs" data-i18n="wo.avgHr">Snittpuls</th><th class="hide-xs" data-i18n="wo.load">Belastning</th><th data-i18n="wo.effect">Effekt</th></tr></thead>
+      <tbody id="workoutsRows"></tbody>
+    </table></div>
+    <h2 style="margin-top:20px" data-i18n="wo.zones">Tid i pulszoner</h2>
+    <div id="workoutsZones"></div>
+  </section>
+
+  <section class="card" id="fitnessAgeCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="fa.title">Fitnessålder</h2>
+    <div class="steps-row" id="fitnessAgeTiles"></div>
+    <div class="cmp-note" data-i18n="fa.note">Garmin räknar ut den från din aktivitet, vilopuls och kroppsmått.</div>
+  </section>
+
+  <section class="card recovery" id="dailyDetailsCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="dd.title">Mer per dag denna vecka</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th data-i18n="day">Dag</th><th data-i18n="dd.calories">Kalorier</th><th class="hide-xs" data-i18n="dd.active">Aktiva</th><th data-i18n="dd.floors">Våningar</th><th>SpO2</th><th class="hide-xs" data-i18n="dd.breaths">Andetag/min</th></tr></thead>
+      <tbody id="dailyDetailsRows"></tbody>
+    </table></div>
+  </section>
+
+  <section class="card recovery" id="weightCard" style="margin-top:16px" hidden>
+    <h2 data-i18n="wt.title">Vikt</h2>
+    <div class="steps-row" id="weightTiles"></div>
+    <div style="overflow-x:auto;margin-top:12px"><table>
+      <thead><tr><th data-i18n="wt.date">Datum</th><th data-i18n="wt.weight">Vikt</th><th data-i18n="wt.change">Förändring</th></tr></thead>
+      <tbody id="weightRows"></tbody>
+    </table></div>
+  </section>
+
   <!-- <<< Paste feature sections (cards) above this line. See FEATURES.md. -->
 
 
@@ -264,7 +358,7 @@ const TEXT = {
     yes: "Ja", no: "Nej", left: "{n} kvar",
     goalSummary: "Målet nått {reached} av {counted} {days} hittills denna vecka.", dayOne: "dag", dayMany: "dagar",
     updated: "Uppdaterad {time}",
-    otherActivities: "Övrigt", otherIncludes: "Övrigt: {list}.",
+    otherActivities: "Övrigt", otherIncludes: "Övrigt: {list}.", login: "Logga in", logout: "Logga ut",
     "activityType.running": "Löpning", "activityType.trail_running": "Terränglöpning",
     "activityType.treadmill_running": "Löpband", "activityType.cycling": "Cykling",
     "activityType.walking": "Promenad", "activityType.hiking": "Vandring",
@@ -316,7 +410,7 @@ const TEXT = {
     yes: "Yes", no: "No", left: "{n} left",
     goalSummary: "Goal reached on {reached} of {counted} {days} so far this week.", dayOne: "day", dayMany: "days",
     updated: "Updated {time}",
-    otherActivities: "Other", otherIncludes: "Other: {list}.",
+    otherActivities: "Other", otherIncludes: "Other: {list}.", login: "Log in", logout: "Log out",
     "activityType.hiit": "HIIT", "activityType.stand_up_paddleboarding": "SUP", "activityType.other": "Unspecified",
     "activityType.cross_country_skiing_ws": "Cross-country skiing", "activityType.skate_skiing_ws": "Skate skiing",
     "activityType.resort_skiing_snowboarding_ws": "Downhill skiing", "activityType.skating_ws": "Skating",
@@ -370,7 +464,7 @@ function setLanguage(code) {
   try { localStorage.setItem("garmin-lang", code); } catch (err) { /* not remembered, still switches */ }
   makeFormatters();
   applyStaticText();
-  if (stats) { showUpdated(); renderSteps(stats.steps); render(); }
+  if (stats) { showUpdated(); showAccountLink(); renderSteps(stats.steps); render(); }
 }
 
 // ---------------------------------------------------------------- page
@@ -757,11 +851,275 @@ function stackedBar(parts) {
     v ? `<span style="width:${v / total * 100}%;background:${c}"></span>` : "").join("")}</div>`;
 }
 
+addText({
+  sv: { "hrv.title": "HRV denna vecka", "hrv.lastNight": "Natten", "hrv.weekAvg": "Snitt 7 d", "hrv.status": "Status",
+        "hrv.range": "Ditt normalintervall är {low}–{high} ms (7-dagarssnitt). HRV mäts medan du sover.",
+        "hrv.noRange": "HRV mäts medan du sover.",
+        "hrvStatus.BALANCED": "Balanserad", "hrvStatus.UNBALANCED": "Obalanserad", "hrvStatus.LOW": "Låg", "hrvStatus.POOR": "Dålig" },
+  en: { "hrv.title": "HRV this week", "hrv.lastNight": "Last night", "hrv.weekAvg": "7-day average", "hrv.status": "Status",
+        "hrv.range": "Your normal range is {low}–{high} ms (7-day average). HRV is measured while you sleep.",
+        "hrv.noRange": "HRV is measured while you sleep." },
+});
+
+function renderHrvWeek() {
+  const days = stats.hrv_week || [];
+  if (!showCard("hrvCard", period === "week" && days.length)) return;
+  const today = stats.periods.week.end;
+  document.getElementById("hrvRows").innerHTML = days.map(d => `
+    <tr class="${d.date > today ? "future" : d.date === today ? "today" : ""}">
+      <td>${dayLabel(d.date)}</td>
+      <td>${d.last_night != null ? d.last_night + " ms" : DASH}</td>
+      <td>${d.weekly_avg != null ? d.weekly_avg + " ms" : DASH}</td>
+      <td>${d.status ? codeLabel("hrvStatus", d.status) : DASH}</td>
+    </tr>`).join("");
+  const latest = [...days].reverse().find(d => d.normal_low != null);
+  document.getElementById("hrvNote").textContent = latest
+    ? t("hrv.range", { low: latest.normal_low, high: latest.normal_high })
+    : t("hrv.noRange");
+}
+
+addText({
+  sv: { "rhr.title": "Vilopuls, senaste 30 dagarna", "rhr.latest": "Senaste", "rhr.avg7": "7-dagarssnitt",
+        "rhr.avg30": "30-dagarssnitt", "rhr.lowest": "Lägsta", "rhr.chart": "Vilopuls per dag" },
+  en: { "rhr.title": "Resting heart rate, last 30 days", "rhr.latest": "Latest", "rhr.avg7": "7-day average",
+        "rhr.avg30": "30-day average", "rhr.lowest": "Lowest", "rhr.chart": "Resting heart rate per day" },
+});
+
+function renderRestingHr() {
+  const days = (stats.resting_hr || []).filter(d => d.bpm != null);
+  if (!showCard("restingHrCard", (period === "week" || period === "month") && days.length > 0)) return;
+  const values = days.map(d => d.bpm);
+  const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+  const last7 = values.slice(-7);
+  const avg7 = Math.round(last7.reduce((a, b) => a + b, 0) / last7.length);
+  document.getElementById("restingHrTiles").innerHTML = [
+    [t("rhr.latest"), values[values.length - 1]], [t("rhr.avg7"), avg7], [t("rhr.avg30"), avg],
+    [t("rhr.lowest"), Math.min(...values)],
+  ].map(([label, v]) => `<div class="tile"><div class="label">${label}</div><div class="value">${v}<small>bpm</small></div></div>`).join("");
+
+  // Small line chart: one dot per day.
+  const w = 600, h = 120, pad = 16;
+  const lo = Math.min(...values) - 2, hi = Math.max(...values) + 2;
+  const x = i => pad + i * (w - 2 * pad) / Math.max(1, days.length - 1);
+  const y = v => h - pad - (v - lo) / (hi - lo) * (h - 2 * pad);
+  const points = days.map((d, i) => `${x(i)},${y(d.bpm)}`).join(" ");
+  document.getElementById("restingHrChart").innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="${t("rhr.chart")}">
+      <polyline points="${points}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+      ${days.map((d, i) => `<circle cx="${x(i)}" cy="${y(d.bpm)}" r="4" fill="var(--accent)" stroke="var(--surface-1)" stroke-width="2"><title>${dayLabel(d.date)}: ${d.bpm} bpm</title></circle>`).join("")}
+    </svg>`;
+}
+
+addText({
+  sv: { "stages.title": "Sömnfaser denna vecka", "stages.night": "Natten före", "stages.stages": "Faser",
+        "stages.slept": "Sov", "stages.need": "Behov", "stages.deep": "Djup", "stages.rem": "REM",
+        "stages.light": "Lätt", "stages.awake": "Vaken",
+        "stages.note": "”Behov” är hur mycket sömn Garmin föreslog den natten." },
+  en: { "stages.title": "Sleep stages this week", "stages.night": "Night before", "stages.stages": "Stages",
+        "stages.slept": "Slept", "stages.need": "Need", "stages.deep": "Deep", "stages.rem": "REM",
+        "stages.light": "Light", "stages.awake": "Awake",
+        "stages.note": "\"Need\" is how much sleep Garmin suggested for that night." },
+});
+
+function renderSleepStages() {
+  const days = stats.sleep_stages || [];
+  if (!showCard("sleepStagesCard", period === "week" && days.length)) return;
+  const today = stats.periods.week.end;
+  document.getElementById("sleepStagesRows").innerHTML = days.map(d => {
+    const has = d.slept_s != null;
+    return `<tr class="${d.date > today ? "future" : d.date === today ? "today" : ""}">
+      <td>${dayLabel(d.date)}</td>
+      <td class="barcell">${has ? stackedBar([[d.deep_s, "var(--run)"], [d.rem_s, "var(--accent)"],
+                                              [d.light_s, "var(--walk)"], [d.awake_s, "var(--track)"]]) : DASH}</td>
+      <td>${has ? fmtShort(d.slept_s) : DASH}</td>
+      <td>${d.need_min != null && has ? fmtShort(d.need_min * 60) : DASH}</td>
+    </tr>`;
+  }).join("");
+}
+
+addText({
+  sv: { "stress.title": "Stress denna vecka", "stress.avg": "Snitt", "stress.split": "Fördelning",
+        "stress.rating": "Bedömning", "stress.rest": "Vila", "stress.low": "Låg", "stress.medium": "Medel",
+        "stress.high": "Hög", "stress.note": "Garmins stressnivå går från 0 till 100.",
+        "stressRating.calm": "Lugn", "stressRating.balanced": "Balanserad", "stressRating.stressful": "Stressig",
+        "stressRating.very_stressful": "Mycket stressig" },
+  en: { "stress.title": "Stress this week", "stress.avg": "Average", "stress.split": "Day split",
+        "stress.rating": "Rating", "stress.rest": "Rest", "stress.low": "Low", "stress.medium": "Medium",
+        "stress.high": "High", "stress.note": "Garmin's stress level runs from 0 to 100." },
+});
+
+function renderStressWeek() {
+  const days = stats.stress_week || [];
+  if (!showCard("stressCard", period === "week" && days.length)) return;
+  const today = stats.periods.week.end;
+  document.getElementById("stressRows").innerHTML = days.map(d => `
+    <tr class="${d.date > today ? "future" : d.date === today ? "today" : ""}">
+      <td>${dayLabel(d.date)}</td>
+      <td>${d.avg != null ? d.avg : DASH}</td>
+      <td class="barcell">${d.avg != null ? stackedBar([[d.rest, "var(--run)"], [d.low, "var(--walk)"],
+                                                        [d.medium, "var(--strength)"], [d.high, "var(--bike)"]]) : DASH}</td>
+      <td>${d.rating ? codeLabel("stressRating", d.rating) : DASH}</td>
+    </tr>`).join("");
+}
+
+addText({
+  sv: { "im.title": "Intensitetsminuter denna vecka", "im.moderate": "Måttlig", "im.vigorous": "Hög",
+        "im.counts": "Räknas som", "im.of": "av {goal} min", "im.reached": "Veckomålet nått ✓",
+        "im.toGo": "{n} min kvar",
+        "im.note": "Precis som hos Garmin räknas minuter med hög intensitet dubbelt mot veckomålet." },
+  en: { "im.title": "Intensity minutes this week", "im.moderate": "Moderate", "im.vigorous": "Vigorous",
+        "im.counts": "Counts as", "im.of": "of {goal} min", "im.reached": "Weekly goal reached ✓",
+        "im.toGo": "{n} min to go",
+        "im.note": "Like Garmin, vigorous minutes count double towards the weekly goal." },
+});
+
+function renderIntensityWeek() {
+  const data = stats.intensity_week;
+  if (!showCard("intensityCard", period === "week" && data && data.days)) return;
+  const today = stats.periods.week.end;
+  const counted = d => (d.moderate || 0) + 2 * (d.vigorous || 0);
+  const total = data.days.reduce((a, d) => a + counted(d), 0);
+  const goal = data.goal || 150;
+  document.getElementById("intensityTotal").innerHTML = `
+    <div class="tile"><div class="value">${total}<small>${t("im.of", { goal })}</small></div>
+      <div class="bar" style="height:8px"><span style="left:0;width:${Math.min(100, total / goal * 100)}%"></span></div>
+      <div class="sub" style="margin-top:6px">${total >= goal ? t("im.reached") : t("im.toGo", { n: goal - total })}</div></div>`;
+  document.getElementById("intensityRows").innerHTML = data.days.map(d => {
+    const future = d.date > today;
+    return `<tr class="${future ? "future" : d.date === today ? "today" : ""}">
+      <td>${dayLabel(d.date)}</td>
+      <td>${future || d.moderate == null ? DASH : d.moderate + " min"}</td>
+      <td>${future || d.vigorous == null ? DASH : d.vigorous + " min"}</td>
+      <td>${future || d.moderate == null ? DASH : counted(d) + " min"}</td>
+    </tr>`;
+  }).join("");
+}
+
+addText({
+  sv: { "wo.title": "Träningspass denna vecka", "wo.when": "När", "wo.avgHr": "Snittpuls", "wo.load": "Belastning",
+        "wo.effect": "Effekt", "wo.zones": "Tid i pulszoner", "wo.zone": "Zon {n}",
+        "activityType.running": "Löpning", "activityType.trail_running": "Terränglöpning",
+        "activityType.treadmill_running": "Löpband", "activityType.track_running": "Löpning på bana",
+        "activityType.cycling": "Cykling", "activityType.road_biking": "Landsvägscykling",
+        "activityType.mountain_biking": "Mountainbike", "activityType.indoor_cycling": "Inomhuscykling",
+        "activityType.gravel_cycling": "Grusvägscykling", "activityType.walking": "Promenad",
+        "activityType.hiking": "Vandring", "activityType.strength_training": "Styrketräning",
+        "activityType.yoga": "Yoga", "activityType.lap_swimming": "Simning i bassäng",
+        "activityType.open_water_swimming": "Simning i öppet vatten", "activityType.indoor_cardio": "Kondition inomhus",
+        "activityType.hiit": "HIIT", "activityType.other": "Annat",
+        "effect.RECOVERY": "Återhämtning", "effect.AEROBIC_BASE": "Aerob bas", "effect.TEMPO": "Tempo",
+        "effect.LACTATE_THRESHOLD": "Mjölksyratröskel", "effect.VO2MAX": "VO2-max",
+        "effect.ANAEROBIC_CAPACITY": "Anaerob kapacitet", "effect.SPRINT": "Sprint" },
+  en: { "wo.title": "Workouts this week", "wo.when": "When", "wo.avgHr": "Avg HR", "wo.load": "Load",
+        "wo.effect": "Effect", "wo.zones": "Time in heart rate zones", "wo.zone": "Zone {n}",
+        "activityType.hiit": "HIIT", "effect.VO2MAX": "VO2 max" },
+});
+
+function renderWorkoutsWeek() {
+  const workouts = stats.workouts_week || [];
+  if (!showCard("workoutsCard", period === "week" && workouts.length)) return;
+  document.getElementById("workoutsRows").innerHTML = workouts.map(w => {
+    const when = new Date(w.start.replace(" ", "T"));
+    const effect = w.aerobic_effect != null
+      ? `${w.aerobic_effect.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 })}<span class="qual">${w.effect_label && w.effect_label !== "UNKNOWN" ? codeLabel("effect", w.effect_label) : ""}</span>` : DASH;
+    return `<tr>
+      <td>${when.toLocaleDateString(locale(), { weekday: "short" })} <span class="qual">${when.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })}</span></td>
+      <td>${codeLabel("activityType", w.type)}${w.distance_km ? ` <span class="qual">${nf.format(w.distance_km)} km</span>` : ""}</td>
+      <td>${fmtShort(w.duration_s)}</td>
+      <td class="hide-xs">${w.avg_hr != null ? Math.round(w.avg_hr) : DASH}</td>
+      <td class="hide-xs">${w.training_load != null ? Math.round(w.training_load) : DASH}</td>
+      <td>${effect}</td>
+    </tr>`;
+  }).join("");
+
+  const zones = [0, 1, 2, 3, 4].map(i => workouts.reduce((a, w) => a + (w.zones_s[i] || 0), 0));
+  const most = Math.max(...zones, 1);
+  document.getElementById("workoutsZones").innerHTML = zones.map((s, i) => `
+    <div style="display:flex;align-items:center;gap:10px;margin:6px 0">
+      <span style="width:56px;color:var(--text-secondary);font-size:13px">${t("wo.zone", { n: i + 1 })}</span>
+      <div class="bar" style="flex:1;margin:0;height:8px"><span style="left:0;width:${s / most * 100}%"></span></div>
+      <span style="width:64px;text-align:right;font-variant-numeric:tabular-nums">${fmtShort(s)}</span>
+    </div>`).join("");
+}
+
+addText({
+  sv: { "fa.title": "Fitnessålder", "fa.fitness": "Fitnessålder", "fa.actual": "Verklig ålder",
+        "fa.possible": "Möjlig fitnessålder", "fa.years": "år",
+        "fa.note": "Garmin räknar ut den från din aktivitet, vilopuls och kroppsmått." },
+  en: { "fa.title": "Fitness age", "fa.fitness": "Fitness age", "fa.actual": "Actual age",
+        "fa.possible": "Possible fitness age", "fa.years": "years",
+        "fa.note": "Garmin works this out from your activity, resting heart rate and body measurements." },
+});
+
+function renderFitnessAge() {
+  const f = stats.fitness_age;
+  if (!showCard("fitnessAgeCard", period === "year" && f && f.fitness_age != null)) return;
+  const tiles = [[t("fa.fitness"), f.fitness_age], [t("fa.actual"), f.age], [t("fa.possible"), f.achievable]];
+  document.getElementById("fitnessAgeTiles").innerHTML = tiles.filter(([, v]) => v != null).map(([label, v]) =>
+    `<div class="tile"><div class="label">${label}</div><div class="value">${nf.format(v)}<small>${t("fa.years")}</small></div></div>`).join("");
+}
+
+addText({
+  sv: { "dd.title": "Mer per dag denna vecka", "dd.calories": "Kalorier", "dd.active": "Aktiva",
+        "dd.floors": "Våningar", "dd.breaths": "Andetag/min" },
+  en: { "dd.title": "More per day this week", "dd.calories": "Calories", "dd.active": "Active",
+        "dd.floors": "Floors", "dd.breaths": "Breaths/min" },
+});
+
+function renderDailyDetails() {
+  const days = stats.daily_details || [];
+  if (!showCard("dailyDetailsCard", period === "week" && days.length)) return;
+  const today = stats.periods.week.end;
+  const cell = (v, unit = "") => v != null ? nf0.format(v) + unit : DASH;
+  document.getElementById("dailyDetailsRows").innerHTML = days.map(d => `
+    <tr class="${d.date > today ? "future" : d.date === today ? "today" : ""}">
+      <td>${dayLabel(d.date)}</td><td>${cell(d.calories)}</td><td class="hide-xs">${cell(d.active_calories)}</td>
+      <td>${cell(d.floors)}</td><td>${cell(d.spo2, " %")}</td><td class="hide-xs">${cell(d.breaths)}</td>
+    </tr>`).join("");
+}
+
+addText({
+  sv: { "wt.title": "Vikt", "wt.latest": "Senaste", "wt.change30": "Förändring, 30 dagar",
+        "wt.change90": "Förändring, 90 dagar", "wt.goal": "Mål", "wt.date": "Datum", "wt.weight": "Vikt",
+        "wt.change": "Förändring" },
+  en: { "wt.title": "Weight", "wt.latest": "Latest", "wt.change30": "Change, 30 days",
+        "wt.change90": "Change, 90 days", "wt.goal": "Goal", "wt.date": "Date", "wt.weight": "Weight",
+        "wt.change": "Change" },
+});
+
+function renderWeight() {
+  const w = stats.weight;
+  if (!showCard("weightCard", (period === "month" || period === "year") && w && w.entries.length)) return;
+  const e = w.entries, latest = e[e.length - 1];
+  const daysAgo = n => { const d = new Date(latest.date + "T12:00:00"); d.setDate(d.getDate() - n); return isoDate(d); };
+  const before = n => [...e].reverse().find(x => x.date <= daysAgo(n));
+  const diff = (to, from) => `${to.kg - from.kg >= 0 ? "+" : "−"}${nf.format(Math.abs(to.kg - from.kg))} kg`;
+  const tiles = [[t("wt.latest"), `${nf.format(latest.kg)}<small>kg</small>`],
+                 [t("wt.change30"), before(30) ? diff(latest, before(30)) : "–"],
+                 [t("wt.change90"), before(90) ? diff(latest, before(90)) : "–"]];
+  if (w.goal_kg) tiles.push([t("wt.goal"), `${nf.format(w.goal_kg)}<small>kg</small>`]);
+  document.getElementById("weightTiles").innerHTML = tiles.map(([label, v]) =>
+    `<div class="tile"><div class="label">${label}</div><div class="value" style="font-size:22px">${v}</div></div>`).join("");
+  const rows = e.slice(-8).reverse();
+  document.getElementById("weightRows").innerHTML = rows.map((x, i) => `
+    <tr><td>${new Date(x.date + "T12:00:00").toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" })}</td>
+      <td>${nf.format(x.kg)} kg</td><td>${rows[i + 1] ? diff(x, rows[i + 1]) : "–"}</td></tr>`).join("");
+}
+
 // <<< Paste feature functions above this line.
 
 
 const EXTRA_RENDERERS = [
-  // renderHrvWeek,
+  renderHrvWeek,
+  renderRestingHr,
+  renderSleepStages,
+  renderStressWeek,
+  renderIntensityWeek,
+  renderWorkoutsWeek,
+  renderFitnessAge,
+  renderDailyDetails,
+  renderWeight,
+  // renderMyFeature,
 ];
 
 function render() {
@@ -793,20 +1151,50 @@ document.querySelectorAll(".lang button").forEach(b =>
   b.addEventListener("click", () => setLanguage(b.dataset.lang)));
 applyStaticText();
 
-function load() {
-  return fetch("stats.json", { cache: "no-store" })
-  .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-  .then(json => {
+// The same page is installed twice: at the site's root (public) and in
+// private/, behind the login, where it also loads the private data.
+const IN_PRIVATE = /\/private(\/|\/index\.html)?$/.test(location.pathname);
+const BASE = IN_PRIVATE ? "../" : "";
+
+function showAccountLink() {
+  const link = document.getElementById("accountLink");
+  if (IN_PRIVATE) {
+    link.href = BASE + "logout";
+    link.textContent = t("logout");
+  } else if (stats && stats.login) {
+    link.href = "private/";  // from home this opens directly; elsewhere Apache asks for the login
+    link.textContent = t("login");
+  }
+  link.hidden = !(IN_PRIVATE || (stats && stats.login));
+}
+
+async function load() {
+  try {
+    const r = await fetch(BASE + "stats.json", { cache: "no-store" });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const json = await r.json();
+    if (IN_PRIVATE) {
+      const p = await fetch("private.json", { cache: "no-store" });
+      // A login that has run out gets sent to the login page instead of the data.
+      if (p.redirected || (p.ok && !(p.headers.get("Content-Type") || "").includes("json"))) {
+        location.href = BASE + "login.html";
+        return;
+      }
+      if (p.ok) {
+        const { generated_at, ...privateData } = await p.json();
+        Object.assign(json, privateData);
+      }
+    }
     stats = json;
     document.getElementById("error").innerHTML = "";
     showUpdated();
+    showAccountLink();
     renderSteps(stats.steps);
     render();
-  })
-  .catch(err => {
+  } catch (err) {
     document.getElementById("error").innerHTML =
       `<div class="error">${t("loadError", { error: err.message })}</div>`;
-  });
+  }
 }
 load();
 // A page left open picks up new numbers without a manual reload.

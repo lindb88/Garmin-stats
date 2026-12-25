@@ -8,6 +8,11 @@ and as monthly averages this year. This week also shows steps per day
 against your daily step goal. The data comes from the Garmin Connect Personal API and is
 refreshed every 4 hours by a cron job.
 
+A logged-in section (`/private/`) adds the health details: HRV, resting heart
+rate, sleep stages, stress, workouts with heart rate zones and training load,
+intensity minutes, calories, floors, SpO2, breathing, weight and fitness age.
+From your home network it opens without logging in.
+
 ## Files
 
 ```
@@ -15,11 +20,13 @@ garmin-stats/
 ├── install.sh           sets everything up (start here)
 ├── migrate.sh           sets up a new server with Apache and HTTPS (see below)
 ├── upgrade.sh           installs the newest version from GitHub, keeping your settings
+├── setup-login.sh       sets up the login for the private section (see below)
 ├── fetch_stats.py       fetches data from Garmin and writes stats.json
 ├── update.sh            runs fetch_stats.py with your settings (cron calls this)
 ├── garmin.env.example   settings template: API key, web folder, time zone
 └── web/
-    └── index.html       the website; reads stats.json from the same folder
+    ├── index.html       the website; reads stats.json (and private.json in /private/)
+    └── login.html       the login page for the private section
 ```
 
 ## Install
@@ -174,13 +181,53 @@ next run carries on where it stopped.
   to `debug_responses.json`. That's useful if a number looks wrong, for example
   a missing sleep score.
 
+## Logged-in section
+
+The public page shows what it always has. A "Logga in" button leads to
+`/private/`, the same page with the health details added. That folder and its
+data (`private/private.json`) are protected by Apache's own form login, so they
+can't be fetched without your password. From your home network you get
+straight in, without logging in.
+
+Set it up once, as root, on the web server:
+
+```
+sudo /opt/garmin-stats/setup-login.sh
+```
+
+It asks for a username and password (at least 12 characters, stored hashed
+with bcrypt) and which networks count as home (it suggests the server's own
+local network). Then it turns on Apache's form login, with the login kept in
+an encrypted cookie that is only sent over HTTPS, and checks on the server
+that strangers are sent to the login page, that a wrong password is refused,
+that your password works, that logging out works and that home access works.
+Only when every check passes does it start fetching the private data. You stay
+logged in for 30 days, or until you press "Logga ut". Run it again to change
+the password or the home networks.
+
+**Check from outside once.** On your phone, with wifi off, open
+`https://garmin.lindb.net/private/`. You must see the login page. If it opens
+straight away, your router makes every visitor look like they're at home:
+run `setup-login.sh` again and answer `none` for home networks.
+
+The private data is only fetched while the login is in place: if Apache's
+login configuration is switched off, or you move to a new server, the update
+stops writing it until `setup-login.sh` has been run there.
+
+To switch the logged-in section off again:
+
+```
+sudo a2disconf garmin-login && sudo systemctl reload apache2
+sudo sed -i 's/^PRIVATE_SECTION=.*/PRIVATE_SECTION=off/' /opt/garmin-stats/garmin.env
+sudo rm -f /var/www/garmin/private/private.json
+```
+
 ## Adding more features
 
-`FEATURES.md` has step-by-step instructions, with ready-to-paste code, for:
-HRV, resting heart rate, sleep stages, stress, intensity minutes, workouts
-this week (heart rate zones, training load and effect), strength training,
-fitness age, calories, floors, SpO2 and breathing, and weight. It also
-explains how to password-protect the site.
+The logged-in section has most of the extra data built in. `FEATURES.md` has
+ready-to-paste code for strength training (best lifts, weekly volume, latest
+workouts) and explains how to write features of your own. Added features show
+in the logged-in section.
 
 ## Exploring what data you have
 

@@ -120,6 +120,7 @@ install -m 755 "$SRC_DIR/fetch_stats.py" "$INSTALL_DIR/fetch_stats.py"
 install -m 755 "$SRC_DIR/update.sh" "$INSTALL_DIR/update.sh"
 [[ -f "$SRC_DIR/explore.py" ]] && install -m 755 "$SRC_DIR/explore.py" "$INSTALL_DIR/explore.py"
 [[ -f "$SRC_DIR/upgrade.sh" ]] && install -m 755 "$SRC_DIR/upgrade.sh" "$INSTALL_DIR/upgrade.sh"
+[[ -f "$SRC_DIR/setup-login.sh" ]] && install -m 755 "$SRC_DIR/setup-login.sh" "$INSTALL_DIR/setup-login.sh"
 install -m 644 "$SRC_DIR/garmin.env.example" "$INSTALL_DIR/garmin.env.example"
 [[ -f "$SRC_DIR/README.md" ]] && install -m 644 "$SRC_DIR/README.md" "$INSTALL_DIR/README.md"
 
@@ -160,6 +161,17 @@ chmod 600 "$ENV_FILE"
 bold "Installing the page to $WEB_DIR"
 make_dir "$WEB_DIR"
 install -m 644 "$SRC_DIR/web/index.html" "$WEB_DIR/index.html"
+# The logged-in section: the same page in private/ (it also loads private.json
+# there), the login page, and the two empty files that Apache's login and logout
+# handlers are attached to. Nothing private is written until setup-login.sh has
+# protected private/.
+if [[ -f "$SRC_DIR/web/login.html" ]]; then
+  mkdir -p "$WEB_DIR/private"
+  install -m 644 "$SRC_DIR/web/index.html" "$WEB_DIR/private/index.html"
+  install -m 644 "$SRC_DIR/web/login.html" "$WEB_DIR/login.html"
+  [[ -e "$WEB_DIR/dologin" ]] || install -m 644 /dev/null "$WEB_DIR/dologin"
+  [[ -e "$WEB_DIR/logout" ]] || install -m 644 /dev/null "$WEB_DIR/logout"
+fi
 
 # ------------------------------------------------------------ first run
 bold "Fetching your stats for the first time"
