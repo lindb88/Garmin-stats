@@ -359,6 +359,7 @@ const TEXT = {
     goalSummary: "Målet nått {reached} av {counted} {days} hittills denna vecka.", dayOne: "dag", dayMany: "dagar",
     updated: "Uppdaterad {time}",
     otherActivities: "Övrigt", otherIncludes: "Övrigt: {list}.", login: "Logga in", logout: "Logga ut",
+    demoSource: "Demo med påhittade siffror, inte riktig Garmin-data",
     "activityType.running": "Löpning", "activityType.trail_running": "Terränglöpning",
     "activityType.treadmill_running": "Löpband", "activityType.cycling": "Cykling",
     "activityType.walking": "Promenad", "activityType.hiking": "Vandring",
@@ -411,6 +412,7 @@ const TEXT = {
     goalSummary: "Goal reached on {reached} of {counted} {days} so far this week.", dayOne: "day", dayMany: "days",
     updated: "Updated {time}",
     otherActivities: "Other", otherIncludes: "Other: {list}.", login: "Log in", logout: "Log out",
+    demoSource: "Demo with made-up numbers, not real Garmin data",
     "activityType.hiit": "HIIT", "activityType.stand_up_paddleboarding": "SUP", "activityType.other": "Unspecified",
     "activityType.cross_country_skiing_ws": "Cross-country skiing", "activityType.skate_skiing_ws": "Skate skiing",
     "activityType.resort_skiing_snowboarding_ws": "Downhill skiing", "activityType.skating_ws": "Skating",
@@ -1158,8 +1160,10 @@ const BASE = IN_PRIVATE ? "../" : "";
 
 function showAccountLink() {
   const link = document.getElementById("accountLink");
+  // The demo (make_demo.py) has invented numbers and no real login.
+  if (stats && stats.demo) document.querySelector(".source").textContent = t("demoSource");
   if (IN_PRIVATE) {
-    link.href = BASE + "logout";
+    link.href = stats && stats.demo ? BASE : BASE + "logout";
     link.textContent = t("logout");
   } else if (stats && stats.login) {
     link.href = "private/";  // from home this opens directly; elsewhere Apache asks for the login

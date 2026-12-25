@@ -13,14 +13,24 @@ rate, sleep stages, stress, workouts with heart rate zones and training load,
 intensity minutes, calories, floors, SpO2, breathing, weight and fitness age.
 From your home network it opens without logging in.
 
+**[Try the demo](https://lindb88.github.io/Garmin-stats/)**, with made-up
+numbers. "Logga in" there opens the logged-in section without a password.
+
+![The public page, showing this year's training](docs/screenshots/public.png)
+
+| Logged-in section | On a phone |
+|---|---|
+| ![HRV, resting heart rate and sleep stages](docs/screenshots/private.png) | ![The public page on a phone in dark mode](docs/screenshots/mobile.png) |
+
 ## Files
 
 ```
 garmin-stats/
 ├── install.sh           sets everything up (start here)
-├── migrate.sh           sets up a new server with Apache and HTTPS (see below)
+├── migrate.sh           sets up a server with Apache and HTTPS (see below)
 ├── upgrade.sh           installs the newest version from GitHub, keeping your settings
 ├── setup-login.sh       sets up the login for the private section (see below)
+├── make_demo.py         builds the demo in docs/ with made-up data
 ├── fetch_stats.py       fetches data from Garmin and writes stats.json
 ├── update.sh            runs fetch_stats.py with your settings (cron calls this)
 ├── garmin.env.example   settings template: API key, web folder, time zone
@@ -86,23 +96,19 @@ share one grey "Övrigt" slice, with a list of what it contains under the
 chart. To give an activity its own card instead, add its Garmin type to
 `CATEGORY_TYPES` near the top of `fetch_stats.py`.
 
-## Moving to a new server
+## Setting up on a server with Apache and HTTPS
 
-`migrate.sh` sets the site up on a new Debian server with Apache and HTTPS
-(a free Let's Encrypt certificate that renews by itself), and brings your API
-key and downloaded history over from the old server.
+`migrate.sh` sets the site up on a Debian server with Apache and HTTPS (a free
+Let's Encrypt certificate that renews by itself).
 
 **Before you start**
 
-- Point the new address at the new server: an A record for, say,
-  `garmin.lindb.net` with the new server's public IP address.
-- Make sure ports 80 and 443 reach the new server (open them in any router
-  or firewall in front of it). Let's Encrypt checks the address over port 80.
-- The new server needs to reach the old one over SSH, as a user that can
-  read `/opt/garmin-stats` there (for example `root@ghost`). If it can't, the
-  script asks for your API key instead and downloads the history again.
+- Point the address at the server: an A record for, say, `garmin.lindb.net`
+  with the server's public IP address.
+- Make sure ports 80 and 443 reach the server (open them in any router or
+  firewall in front of it). Let's Encrypt checks the address over port 80.
 
-**On the new server, as root:**
+**On the server, as root:**
 
 ```
 apt install -y curl
@@ -113,11 +119,10 @@ bash migrate.sh
 No git is needed: the script downloads the rest of the site from GitHub as a
 plain archive.
 
-It asks for the address (default `garmin.lindb.net`), the old server
-(default `root@ghost`, or type `none`), an email for certificate expiry
-notices (optional) and your time zone. Then it installs everything, gets the
-certificate, sends `http://` on to `https://`, and checks that the site
-answers. Running it again is safe.
+It asks for the address (default `garmin.lindb.net`), your API key, an email
+for certificate expiry notices (optional) and your time zone. Then it installs
+everything, gets the certificate, sends `http://` on to `https://`, and checks
+that the site answers. Running it again is safe.
 
 To install a newer version of the site later:
 
@@ -129,26 +134,6 @@ It downloads the newest version from GitHub and installs it, keeping your
 settings, history and update schedule. It replaces `fetch_stats.py` and
 `index.html`, so features you add from `FEATURES.md` need to be in the
 GitHub repository too, or they are lost on the next upgrade.
-
-**On the old server, once the new one works**
-
-Stop its updates, so only one server talks to Garmin:
-
-```
-crontab -l | grep -v '# garmin-stats$' | crontab -
-```
-
-Send visitors from the old address on to the new one. If the old site was
-set up as `/etc/apache2/conf-available/garmin.conf` (an `Alias /garmin ...`),
-replace that file's contents with one redirect:
-
-```
-echo 'RedirectMatch permanent "^/garmin(/.*)?$" "https://garmin.lindb.net$1"' > /etc/apache2/conf-available/garmin.conf
-apache2ctl configtest && systemctl reload apache2
-```
-
-Your API key and history stay in `/opt/garmin-stats` on the old server until
-you delete them (`rm -rf /opt/garmin-stats /var/www/garmin`).
 
 ## Garmin attribution
 
@@ -211,7 +196,7 @@ straight away, your router makes every visitor look like they're at home:
 run `setup-login.sh` again and answer `none` for home networks.
 
 The private data is only fetched while the login is in place: if Apache's
-login configuration is switched off, or you move to a new server, the update
+login configuration is switched off, or the site is set up on another server, the update
 stops writing it until `setup-login.sh` has been run there.
 
 To switch the logged-in section off again:
@@ -221,6 +206,21 @@ sudo a2disconf garmin-login && sudo systemctl reload apache2
 sudo sed -i 's/^PRIVATE_SECTION=.*/PRIVATE_SECTION=off/' /opt/garmin-stats/garmin.env
 sudo rm -f /var/www/garmin/private/private.json
 ```
+
+## Demo
+
+`docs/` holds a demo of the site with invented numbers, served by GitHub
+Pages. `make_demo.py` builds it, using the site's own calculations, so it
+shows exactly what the real site would. No Garmin account is involved and
+none of your own data ends up in it. Rebuild it after changing the page:
+
+```
+python3 make_demo.py
+```
+
+To publish it: on GitHub, open Settings, then Pages. Under "Build and
+deployment", choose "Deploy from a branch", pick `main` and `/docs`, and
+save. It appears at `https://<user>.github.io/<repository>/` a minute later.
 
 ## Adding more features
 

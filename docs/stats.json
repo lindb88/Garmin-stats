@@ -1,0 +1,2515 @@
+{
+ "generated_at": "2026-12-25T08:00:00+01:00",
+ "periods": {
+  "week": {
+   "start": "2026-12-21",
+   "end": "2026-12-25"
+  },
+  "month": {
+   "start": "2026-12-01",
+   "end": "2026-12-25"
+  },
+  "year": {
+   "start": "2026-01-01",
+   "end": "2026-12-25"
+  },
+  "prev_week": {
+   "start": "2026-12-14",
+   "end": "2026-12-18"
+  },
+  "prev_month": {
+   "start": "2026-11-01",
+   "end": "2026-11-25"
+  },
+  "prev_year": {
+   "start": "2025-01-01",
+   "end": "2025-12-25"
+  },
+  "last_year": {
+   "start": "2025-01-01",
+   "end": "2025-12-31"
+  },
+  "all": {
+   "start": "2019-03-01",
+   "end": "2026-12-25"
+  }
+ },
+ "activities": {
+  "week": {
+   "run": {
+    "distance_km": 19.1,
+    "duration_s": 7620,
+    "count": 2
+   },
+   "bike": {
+    "distance_km": 0.0,
+    "duration_s": 0,
+    "count": 0
+   },
+   "walk": {
+    "distance_km": 10.6,
+    "duration_s": 7620,
+    "count": 2
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 3720,
+    "count": 1
+   }
+  },
+  "month": {
+   "run": {
+    "distance_km": 105.1,
+    "duration_s": 35700,
+    "count": 11
+   },
+   "bike": {
+    "distance_km": 71.4,
+    "duration_s": 9420,
+    "count": 3
+   },
+   "walk": {
+    "distance_km": 29.0,
+    "duration_s": 19800,
+    "count": 5
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 32760,
+    "count": 10
+   }
+  },
+  "year": {
+   "run": {
+    "distance_km": 1149.3,
+    "duration_s": 389220,
+    "count": 123
+   },
+   "bike": {
+    "distance_km": 2117.6,
+    "duration_s": 279720,
+    "count": 46
+   },
+   "walk": {
+    "distance_km": 420.9,
+    "duration_s": 280080,
+    "count": 80
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 513240,
+    "count": 160
+   }
+  },
+  "all": {
+   "run": {
+    "distance_km": 9259.6,
+    "duration_s": 3142320,
+    "count": 985
+   },
+   "bike": {
+    "distance_km": 19935.0,
+    "duration_s": 2594940,
+    "count": 460
+   },
+   "walk": {
+    "distance_km": 3673.1,
+    "duration_s": 2443980,
+    "count": 689
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 3793680,
+    "count": 1199
+   }
+  },
+  "prev_week": {
+   "run": {
+    "distance_km": 9.5,
+    "duration_s": 3060,
+    "count": 1
+   },
+   "bike": {
+    "distance_km": 32.5,
+    "duration_s": 4800,
+    "count": 1
+   },
+   "walk": {
+    "distance_km": 11.0,
+    "duration_s": 7140,
+    "count": 2
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 6480,
+    "count": 2
+   }
+  },
+  "prev_month": {
+   "run": {
+    "distance_km": 23.2,
+    "duration_s": 7140,
+    "count": 3
+   },
+   "bike": {
+    "distance_km": 88.9,
+    "duration_s": 12840,
+    "count": 2
+   },
+   "walk": {
+    "distance_km": 31.8,
+    "duration_s": 20280,
+    "count": 5
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 36780,
+    "count": 11
+   }
+  },
+  "prev_year": {
+   "run": {
+    "distance_km": 1162.7,
+    "duration_s": 397560,
+    "count": 118
+   },
+   "bike": {
+    "distance_km": 2856.6,
+    "duration_s": 377700,
+    "count": 64
+   },
+   "walk": {
+    "distance_km": 443.9,
+    "duration_s": 296700,
+    "count": 84
+   },
+   "strength": {
+    "distance_km": 0.0,
+    "duration_s": 493320,
+    "count": 155
+   }
+  }
+ },
+ "other_activities": {
+  "week": {
+   "lap_swimming": {
+    "distance_km": 2.2,
+    "duration_s": 3000,
+    "count": 1
+   },
+   "cross_country_skiing_ws": {
+    "distance_km": 17.1,
+    "duration_s": 6540,
+    "count": 1
+   }
+  },
+  "month": {
+   "yoga": {
+    "distance_km": 0.0,
+    "duration_s": 3300,
+    "count": 2
+   },
+   "cross_country_skiing_ws": {
+    "distance_km": 29.9,
+    "duration_s": 11520,
+    "count": 2
+   },
+   "lap_swimming": {
+    "distance_km": 3.8,
+    "duration_s": 5220,
+    "count": 2
+   }
+  },
+  "year": {
+   "lap_swimming": {
+    "distance_km": 23.8,
+    "duration_s": 36480,
+    "count": 15
+   },
+   "yoga": {
+    "distance_km": 0.0,
+    "duration_s": 43080,
+    "count": 24
+   },
+   "hiking": {
+    "distance_km": 137.2,
+    "duration_s": 120660,
+    "count": 11
+   },
+   "cross_country_skiing_ws": {
+    "distance_km": 29.9,
+    "duration_s": 11520,
+    "count": 2
+   }
+  },
+  "all": {
+   "yoga": {
+    "distance_km": 0.0,
+    "duration_s": 371760,
+    "count": 178
+   },
+   "cross_country_skiing_ws": {
+    "distance_km": 240.2,
+    "duration_s": 82560,
+    "count": 16
+   },
+   "lap_swimming": {
+    "distance_km": 124.8,
+    "duration_s": 187200,
+    "count": 79
+   },
+   "hiking": {
+    "distance_km": 1433.3,
+    "duration_s": 1240080,
+    "count": 98
+   }
+  },
+  "prev_week": {},
+  "prev_month": {
+   "hiking": {
+    "distance_km": 14.7,
+    "duration_s": 13020,
+    "count": 1
+   },
+   "yoga": {
+    "distance_km": 0.0,
+    "duration_s": 1980,
+    "count": 1
+   }
+  },
+  "prev_year": {
+   "yoga": {
+    "distance_km": 0.0,
+    "duration_s": 45960,
+    "count": 21
+   },
+   "hiking": {
+    "distance_km": 356.3,
+    "duration_s": 302820,
+    "count": 23
+   },
+   "lap_swimming": {
+    "distance_km": 12.0,
+    "duration_s": 17520,
+    "count": 8
+   },
+   "cross_country_skiing_ws": {
+    "distance_km": 30.4,
+    "duration_s": 9720,
+    "count": 2
+   }
+  }
+ },
+ "other_order": [
+  "hiking",
+  "yoga",
+  "lap_swimming",
+  "cross_country_skiing_ws"
+ ],
+ "skipped_long": [],
+ "steps": {
+  "week": 34141,
+  "month": 158233,
+  "year": 2905737,
+  "prev_week": 27101,
+  "prev_month": 187352,
+  "prev_year": 2977434,
+  "last_year": 3019539,
+  "all": 23704294
+ },
+ "steps_week_days": [
+  {
+   "date": "2026-12-21",
+   "steps": 9155,
+   "goal": 7600
+  },
+  {
+   "date": "2026-12-22",
+   "steps": 3369,
+   "goal": 8200
+  },
+  {
+   "date": "2026-12-23",
+   "steps": 8180,
+   "goal": 7600
+  },
+  {
+   "date": "2026-12-24",
+   "steps": 10589,
+   "goal": 7500
+  },
+  {
+   "date": "2026-12-25",
+   "steps": 2848,
+   "goal": 8000
+  },
+  {
+   "date": "2026-12-26",
+   "steps": null,
+   "goal": null
+  },
+  {
+   "date": "2026-12-27",
+   "steps": null,
+   "goal": null
+  }
+ ],
+ "recovery_days": [
+  {
+   "date": "2026-01-01",
+   "sleep_s": 27420,
+   "sleep_score": 84,
+   "bb_high": 88
+  },
+  {
+   "date": "2026-01-02",
+   "sleep_s": 23700,
+   "sleep_score": 62,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-01-03",
+   "sleep_s": 26580,
+   "sleep_score": 74,
+   "bb_high": 96
+  },
+  {
+   "date": "2026-01-04",
+   "sleep_s": 22140,
+   "sleep_score": 61,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-01-05",
+   "sleep_s": 23760,
+   "sleep_score": 63,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-01-06",
+   "sleep_s": 25500,
+   "sleep_score": 65,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-01-07",
+   "sleep_s": 29340,
+   "sleep_score": 85,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-01-08",
+   "sleep_s": 29100,
+   "sleep_score": 78,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-01-09",
+   "sleep_s": 27960,
+   "sleep_score": 77,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-01-10",
+   "sleep_s": 29760,
+   "sleep_score": 76,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-01-11",
+   "sleep_s": 27600,
+   "sleep_score": 67,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-01-12",
+   "sleep_s": 25620,
+   "sleep_score": 74,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-01-13",
+   "sleep_s": 24360,
+   "sleep_score": 71,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-01-14",
+   "sleep_s": 25260,
+   "sleep_score": 77,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-01-15",
+   "sleep_s": 26880,
+   "sleep_score": 67,
+   "bb_high": 61
+  },
+  {
+   "date": "2026-01-16",
+   "sleep_s": 26040,
+   "sleep_score": 75,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-01-17",
+   "sleep_s": 28980,
+   "sleep_score": 78,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-01-18",
+   "sleep_s": 23100,
+   "sleep_score": 70,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-01-19",
+   "sleep_s": 26040,
+   "sleep_score": 66,
+   "bb_high": 59
+  },
+  {
+   "date": "2026-01-20",
+   "sleep_s": 20760,
+   "sleep_score": 47,
+   "bb_high": 53
+  },
+  {
+   "date": "2026-01-21",
+   "sleep_s": 27420,
+   "sleep_score": 85,
+   "bb_high": 90
+  },
+  {
+   "date": "2026-01-22",
+   "sleep_s": 23040,
+   "sleep_score": 62,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-01-23",
+   "sleep_s": 24720,
+   "sleep_score": 57,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-01-24",
+   "sleep_s": 24000,
+   "sleep_score": 64,
+   "bb_high": 60
+  },
+  {
+   "date": "2026-01-25",
+   "sleep_s": 22140,
+   "sleep_score": 57,
+   "bb_high": 59
+  },
+  {
+   "date": "2026-01-26",
+   "sleep_s": 23160,
+   "sleep_score": 63,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-01-27",
+   "sleep_s": 26040,
+   "sleep_score": 70,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-01-28",
+   "sleep_s": 21480,
+   "sleep_score": 54,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-01-29",
+   "sleep_s": 26580,
+   "sleep_score": 75,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-01-30",
+   "sleep_s": 25320,
+   "sleep_score": 65,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-01-31",
+   "sleep_s": 26400,
+   "sleep_score": 60,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-02-01",
+   "sleep_s": 27420,
+   "sleep_score": 81,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-02-02",
+   "sleep_s": 22080,
+   "sleep_score": 62,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-02-03",
+   "sleep_s": 26460,
+   "sleep_score": 80,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-02-04",
+   "sleep_s": 25440,
+   "sleep_score": 70,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-02-05",
+   "sleep_s": 30060,
+   "sleep_score": 88,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-02-06",
+   "sleep_s": 27060,
+   "sleep_score": 67,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-02-07",
+   "sleep_s": 26400,
+   "sleep_score": 65,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-02-08",
+   "sleep_s": 28440,
+   "sleep_score": 85,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-02-09",
+   "sleep_s": 24600,
+   "sleep_score": 61,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-02-10",
+   "sleep_s": 24960,
+   "sleep_score": 64,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-02-11",
+   "sleep_s": 25380,
+   "sleep_score": 60,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-02-12",
+   "sleep_s": 24840,
+   "sleep_score": 66,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-02-13",
+   "sleep_s": 23760,
+   "sleep_score": 57,
+   "bb_high": 51
+  },
+  {
+   "date": "2026-02-14",
+   "sleep_s": 24420,
+   "sleep_score": 74,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-02-15",
+   "sleep_s": 28260,
+   "sleep_score": 72,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-02-16",
+   "sleep_s": 24180,
+   "sleep_score": 70,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-02-17",
+   "sleep_s": 25260,
+   "sleep_score": 72,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-02-18",
+   "sleep_s": 21720,
+   "sleep_score": 56,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-02-19",
+   "sleep_s": 22980,
+   "sleep_score": 62,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-02-20",
+   "sleep_s": 21720,
+   "sleep_score": 58,
+   "bb_high": 54
+  },
+  {
+   "date": "2026-02-21",
+   "sleep_s": 29760,
+   "sleep_score": 88,
+   "bb_high": 88
+  },
+  {
+   "date": "2026-02-22",
+   "sleep_s": 29520,
+   "sleep_score": 89,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-02-23",
+   "sleep_s": 24360,
+   "sleep_score": 70,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-02-24",
+   "sleep_s": 26940,
+   "sleep_score": 85,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-02-25",
+   "sleep_s": 26220,
+   "sleep_score": 74,
+   "bb_high": 62
+  },
+  {
+   "date": "2026-02-26",
+   "sleep_s": 25920,
+   "sleep_score": 78,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-02-27",
+   "sleep_s": 27000,
+   "sleep_score": 87,
+   "bb_high": 98
+  },
+  {
+   "date": "2026-02-28",
+   "sleep_s": 27360,
+   "sleep_score": 79,
+   "bb_high": 84
+  },
+  {
+   "date": "2026-03-01",
+   "sleep_s": 27780,
+   "sleep_score": 68,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-03-02",
+   "sleep_s": 26760,
+   "sleep_score": 73,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-03-03",
+   "sleep_s": 25200,
+   "sleep_score": 81,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-03-04",
+   "sleep_s": 26880,
+   "sleep_score": 73,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-03-05",
+   "sleep_s": 24960,
+   "sleep_score": 76,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-03-06",
+   "sleep_s": 19920,
+   "sleep_score": 59,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-03-07",
+   "sleep_s": 25080,
+   "sleep_score": 83,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-03-08",
+   "sleep_s": 28980,
+   "sleep_score": 86,
+   "bb_high": 92
+  },
+  {
+   "date": "2026-03-09",
+   "sleep_s": 26580,
+   "sleep_score": 66,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-03-10",
+   "sleep_s": 28380,
+   "sleep_score": 83,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-03-11",
+   "sleep_s": 27420,
+   "sleep_score": 85,
+   "bb_high": 88
+  },
+  {
+   "date": "2026-03-12",
+   "sleep_s": 30060,
+   "sleep_score": 92,
+   "bb_high": 96
+  },
+  {
+   "date": "2026-03-13",
+   "sleep_s": 23580,
+   "sleep_score": 67,
+   "bb_high": 67
+  },
+  {
+   "date": "2026-03-14",
+   "sleep_s": 28080,
+   "sleep_score": 79,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-03-15",
+   "sleep_s": 23220,
+   "sleep_score": 60,
+   "bb_high": 62
+  },
+  {
+   "date": "2026-03-16",
+   "sleep_s": 28320,
+   "sleep_score": 84,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-03-17",
+   "sleep_s": 29040,
+   "sleep_score": 78,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-03-18",
+   "sleep_s": 23400,
+   "sleep_score": 63,
+   "bb_high": 62
+  },
+  {
+   "date": "2026-03-19",
+   "sleep_s": 24180,
+   "sleep_score": 57,
+   "bb_high": 57
+  },
+  {
+   "date": "2026-03-20",
+   "sleep_s": 27240,
+   "sleep_score": 78,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-03-21",
+   "sleep_s": 25920,
+   "sleep_score": 63,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-03-22",
+   "sleep_s": 29880,
+   "sleep_score": 94,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-03-23",
+   "sleep_s": 20460,
+   "sleep_score": 46,
+   "bb_high": 52
+  },
+  {
+   "date": "2026-03-24",
+   "sleep_s": 29340,
+   "sleep_score": 83,
+   "bb_high": 94
+  },
+  {
+   "date": "2026-03-25",
+   "sleep_s": 27240,
+   "sleep_score": 85,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-03-26",
+   "sleep_s": 26340,
+   "sleep_score": 68,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-03-27",
+   "sleep_s": 25260,
+   "sleep_score": 65,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-03-28",
+   "sleep_s": 24240,
+   "sleep_score": 74,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-03-29",
+   "sleep_s": 22140,
+   "sleep_score": 54,
+   "bb_high": 58
+  },
+  {
+   "date": "2026-03-30",
+   "sleep_s": 28860,
+   "sleep_score": 88,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-03-31",
+   "sleep_s": 25740,
+   "sleep_score": 64,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-04-01",
+   "sleep_s": 28500,
+   "sleep_score": 78,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-04-02",
+   "sleep_s": 27900,
+   "sleep_score": 81,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-04-03",
+   "sleep_s": 27240,
+   "sleep_score": 74,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-04-04",
+   "sleep_s": 27840,
+   "sleep_score": 78,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-04-05",
+   "sleep_s": 28200,
+   "sleep_score": 88,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-04-06",
+   "sleep_s": 22800,
+   "sleep_score": 67,
+   "bb_high": 60
+  },
+  {
+   "date": "2026-04-07",
+   "sleep_s": 30180,
+   "sleep_score": 88,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-04-08",
+   "sleep_s": 24720,
+   "sleep_score": 63,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-04-09",
+   "sleep_s": 27900,
+   "sleep_score": 72,
+   "bb_high": 67
+  },
+  {
+   "date": "2026-04-10",
+   "sleep_s": 26160,
+   "sleep_score": 84,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-04-11",
+   "sleep_s": 26280,
+   "sleep_score": 75,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-04-12",
+   "sleep_s": 30240,
+   "sleep_score": 81,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-04-13",
+   "sleep_s": 30300,
+   "sleep_score": 86,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-04-14",
+   "sleep_s": 28320,
+   "sleep_score": 78,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-04-15",
+   "sleep_s": 21600,
+   "sleep_score": 60,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-04-16",
+   "sleep_s": 22920,
+   "sleep_score": 61,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-04-17",
+   "sleep_s": 27120,
+   "sleep_score": 93,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-04-18",
+   "sleep_s": 25080,
+   "sleep_score": 68,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-04-19",
+   "sleep_s": 26160,
+   "sleep_score": 70,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-04-20",
+   "sleep_s": 25800,
+   "sleep_score": 63,
+   "bb_high": 61
+  },
+  {
+   "date": "2026-04-21",
+   "sleep_s": 24960,
+   "sleep_score": 62,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-04-22",
+   "sleep_s": 27540,
+   "sleep_score": 74,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-04-23",
+   "sleep_s": 24960,
+   "sleep_score": 61,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-04-24",
+   "sleep_s": 24540,
+   "sleep_score": 73,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-04-25",
+   "sleep_s": 24840,
+   "sleep_score": 66,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-04-26",
+   "sleep_s": 25500,
+   "sleep_score": 74,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-04-27",
+   "sleep_s": 24540,
+   "sleep_score": 53,
+   "bb_high": 67
+  },
+  {
+   "date": "2026-04-28",
+   "sleep_s": 29460,
+   "sleep_score": 89,
+   "bb_high": 92
+  },
+  {
+   "date": "2026-04-29",
+   "sleep_s": 25500,
+   "sleep_score": 68,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-04-30",
+   "sleep_s": 29400,
+   "sleep_score": 87,
+   "bb_high": 99
+  },
+  {
+   "date": "2026-05-01",
+   "sleep_s": 23700,
+   "sleep_score": 80,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-05-02",
+   "sleep_s": 28020,
+   "sleep_score": 75,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-05-03",
+   "sleep_s": 26040,
+   "sleep_score": 72,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-05-04",
+   "sleep_s": 27780,
+   "sleep_score": 93,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-05-05",
+   "sleep_s": 30180,
+   "sleep_score": 91,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-05-06",
+   "sleep_s": 23280,
+   "sleep_score": 58,
+   "bb_high": 55
+  },
+  {
+   "date": "2026-05-07",
+   "sleep_s": 25260,
+   "sleep_score": 65,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-05-08",
+   "sleep_s": 25800,
+   "sleep_score": 68,
+   "bb_high": 84
+  },
+  {
+   "date": "2026-05-09",
+   "sleep_s": 25860,
+   "sleep_score": 66,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-05-10",
+   "sleep_s": 27000,
+   "sleep_score": 78,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-05-11",
+   "sleep_s": 23880,
+   "sleep_score": 55,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-05-12",
+   "sleep_s": 27480,
+   "sleep_score": 82,
+   "bb_high": 95
+  },
+  {
+   "date": "2026-05-13",
+   "sleep_s": 24240,
+   "sleep_score": 70,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-05-14",
+   "sleep_s": 26460,
+   "sleep_score": 74,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-05-15",
+   "sleep_s": 28260,
+   "sleep_score": 79,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-05-16",
+   "sleep_s": 29340,
+   "sleep_score": 77,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-05-17",
+   "sleep_s": 24840,
+   "sleep_score": 58,
+   "bb_high": 53
+  },
+  {
+   "date": "2026-05-18",
+   "sleep_s": 30240,
+   "sleep_score": 88,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-05-19",
+   "sleep_s": 28440,
+   "sleep_score": 83,
+   "bb_high": 95
+  },
+  {
+   "date": "2026-05-20",
+   "sleep_s": 26880,
+   "sleep_score": 75,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-05-21",
+   "sleep_s": 27600,
+   "sleep_score": 77,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-05-22",
+   "sleep_s": 28020,
+   "sleep_score": 74,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-05-23",
+   "sleep_s": 25260,
+   "sleep_score": 63,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-05-24",
+   "sleep_s": 23460,
+   "sleep_score": 58,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-05-25",
+   "sleep_s": 24180,
+   "sleep_score": 63,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-05-26",
+   "sleep_s": 28320,
+   "sleep_score": 89,
+   "bb_high": 97
+  },
+  {
+   "date": "2026-05-27",
+   "sleep_s": 28920,
+   "sleep_score": 77,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-05-28",
+   "sleep_s": 26340,
+   "sleep_score": 71,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-05-29",
+   "sleep_s": 24540,
+   "sleep_score": 69,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-05-30",
+   "sleep_s": 24600,
+   "sleep_score": 60,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-05-31",
+   "sleep_s": 24360,
+   "sleep_score": 80,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-06-01",
+   "sleep_s": 26460,
+   "sleep_score": 72,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-06-02",
+   "sleep_s": 29820,
+   "sleep_score": 85,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-06-03",
+   "sleep_s": 26040,
+   "sleep_score": 75,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-06-04",
+   "sleep_s": 23220,
+   "sleep_score": 64,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-06-05",
+   "sleep_s": 24000,
+   "sleep_score": 70,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-06-06",
+   "sleep_s": 28440,
+   "sleep_score": 80,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-06-07",
+   "sleep_s": 22920,
+   "sleep_score": 59,
+   "bb_high": 55
+  },
+  {
+   "date": "2026-06-08",
+   "sleep_s": 27720,
+   "sleep_score": 78,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-06-09",
+   "sleep_s": 31140,
+   "sleep_score": 97,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-06-10",
+   "sleep_s": 27060,
+   "sleep_score": 83,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-06-11",
+   "sleep_s": 27240,
+   "sleep_score": 76,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-06-12",
+   "sleep_s": 26280,
+   "sleep_score": 72,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-06-13",
+   "sleep_s": 27180,
+   "sleep_score": 77,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-06-14",
+   "sleep_s": 27120,
+   "sleep_score": 86,
+   "bb_high": 92
+  },
+  {
+   "date": "2026-06-15",
+   "sleep_s": 25380,
+   "sleep_score": 78,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-06-16",
+   "sleep_s": 23160,
+   "sleep_score": 60,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-06-17",
+   "sleep_s": 27000,
+   "sleep_score": 79,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-06-18",
+   "sleep_s": 21240,
+   "sleep_score": 54,
+   "bb_high": 56
+  },
+  {
+   "date": "2026-06-19",
+   "sleep_s": 25440,
+   "sleep_score": 69,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-06-20",
+   "sleep_s": 27540,
+   "sleep_score": 73,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-06-21",
+   "sleep_s": 21300,
+   "sleep_score": 62,
+   "bb_high": 58
+  },
+  {
+   "date": "2026-06-22",
+   "sleep_s": 24180,
+   "sleep_score": 65,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-06-23",
+   "sleep_s": 27840,
+   "sleep_score": 83,
+   "bb_high": 92
+  },
+  {
+   "date": "2026-06-24",
+   "sleep_s": 24060,
+   "sleep_score": 73,
+   "bb_high": 57
+  },
+  {
+   "date": "2026-06-25",
+   "sleep_s": 28320,
+   "sleep_score": 77,
+   "bb_high": 83
+  },
+  {
+   "date": "2026-06-26",
+   "sleep_s": 25800,
+   "sleep_score": 74,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-06-27",
+   "sleep_s": 26040,
+   "sleep_score": 62,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-06-28",
+   "sleep_s": 23280,
+   "sleep_score": 63,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-06-29",
+   "sleep_s": 25980,
+   "sleep_score": 74,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-06-30",
+   "sleep_s": 28380,
+   "sleep_score": 82,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-07-01",
+   "sleep_s": 29580,
+   "sleep_score": 82,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-07-02",
+   "sleep_s": 25260,
+   "sleep_score": 69,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-07-03",
+   "sleep_s": 26880,
+   "sleep_score": 85,
+   "bb_high": 90
+  },
+  {
+   "date": "2026-07-04",
+   "sleep_s": 26280,
+   "sleep_score": 64,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-07-05",
+   "sleep_s": 26220,
+   "sleep_score": 75,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-07-06",
+   "sleep_s": 30000,
+   "sleep_score": 91,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-07-07",
+   "sleep_s": 28500,
+   "sleep_score": 86,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-07-08",
+   "sleep_s": 25020,
+   "sleep_score": 62,
+   "bb_high": 55
+  },
+  {
+   "date": "2026-07-09",
+   "sleep_s": 27840,
+   "sleep_score": 75,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-07-10",
+   "sleep_s": 27480,
+   "sleep_score": 75,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-07-11",
+   "sleep_s": 23460,
+   "sleep_score": 58,
+   "bb_high": 56
+  },
+  {
+   "date": "2026-07-12",
+   "sleep_s": 25140,
+   "sleep_score": 71,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-07-13",
+   "sleep_s": 22980,
+   "sleep_score": 67,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-07-14",
+   "sleep_s": 27120,
+   "sleep_score": 66,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-07-15",
+   "sleep_s": 23220,
+   "sleep_score": 70,
+   "bb_high": 67
+  },
+  {
+   "date": "2026-07-16",
+   "sleep_s": 29880,
+   "sleep_score": 87,
+   "bb_high": 90
+  },
+  {
+   "date": "2026-07-17",
+   "sleep_s": 22080,
+   "sleep_score": 56,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-07-18",
+   "sleep_s": 25860,
+   "sleep_score": 78,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-07-19",
+   "sleep_s": 27180,
+   "sleep_score": 86,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-07-20",
+   "sleep_s": 25320,
+   "sleep_score": 74,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-07-21",
+   "sleep_s": 29520,
+   "sleep_score": 83,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-07-22",
+   "sleep_s": 30300,
+   "sleep_score": 78,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-07-23",
+   "sleep_s": 25020,
+   "sleep_score": 70,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-07-24",
+   "sleep_s": 25560,
+   "sleep_score": 70,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-07-25",
+   "sleep_s": 24420,
+   "sleep_score": 62,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-07-26",
+   "sleep_s": 27960,
+   "sleep_score": 85,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-07-27",
+   "sleep_s": 24000,
+   "sleep_score": 63,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-07-28",
+   "sleep_s": 26220,
+   "sleep_score": 80,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-07-29",
+   "sleep_s": 19140,
+   "sleep_score": 47,
+   "bb_high": 48
+  },
+  {
+   "date": "2026-07-30",
+   "sleep_s": 26700,
+   "sleep_score": 70,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-07-31",
+   "sleep_s": 25800,
+   "sleep_score": 80,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-08-01",
+   "sleep_s": 28740,
+   "sleep_score": 82,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-08-02",
+   "sleep_s": 28260,
+   "sleep_score": 75,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-08-03",
+   "sleep_s": 26460,
+   "sleep_score": 73,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-08-04",
+   "sleep_s": 28440,
+   "sleep_score": 86,
+   "bb_high": 96
+  },
+  {
+   "date": "2026-08-05",
+   "sleep_s": 27180,
+   "sleep_score": 69,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-08-06",
+   "sleep_s": 26220,
+   "sleep_score": 68,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-08-07",
+   "sleep_s": 26280,
+   "sleep_score": 66,
+   "bb_high": 60
+  },
+  {
+   "date": "2026-08-08",
+   "sleep_s": 26160,
+   "sleep_score": 83,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-08-09",
+   "sleep_s": 25860,
+   "sleep_score": 71,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-08-10",
+   "sleep_s": 26820,
+   "sleep_score": 74,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-08-11",
+   "sleep_s": 30660,
+   "sleep_score": 96,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-08-12",
+   "sleep_s": 23820,
+   "sleep_score": 50,
+   "bb_high": 48
+  },
+  {
+   "date": "2026-08-13",
+   "sleep_s": 27360,
+   "sleep_score": 70,
+   "bb_high": 58
+  },
+  {
+   "date": "2026-08-14",
+   "sleep_s": 25740,
+   "sleep_score": 73,
+   "bb_high": 66
+  },
+  {
+   "date": "2026-08-15",
+   "sleep_s": 24300,
+   "sleep_score": 68,
+   "bb_high": 66
+  },
+  {
+   "date": "2026-08-16",
+   "sleep_s": 25860,
+   "sleep_score": 80,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-08-17",
+   "sleep_s": 24720,
+   "sleep_score": 60,
+   "bb_high": 62
+  },
+  {
+   "date": "2026-08-18",
+   "sleep_s": 26940,
+   "sleep_score": 79,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-08-19",
+   "sleep_s": 26400,
+   "sleep_score": 77,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-08-20",
+   "sleep_s": 28320,
+   "sleep_score": 73,
+   "bb_high": 84
+  },
+  {
+   "date": "2026-08-21",
+   "sleep_s": 25860,
+   "sleep_score": 79,
+   "bb_high": 95
+  },
+  {
+   "date": "2026-08-22",
+   "sleep_s": 34560,
+   "sleep_score": 97,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-08-23",
+   "sleep_s": 24540,
+   "sleep_score": 60,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-08-24",
+   "sleep_s": 24600,
+   "sleep_score": 67,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-08-25",
+   "sleep_s": 27060,
+   "sleep_score": 77,
+   "bb_high": 88
+  },
+  {
+   "date": "2026-08-26",
+   "sleep_s": 21420,
+   "sleep_score": 45,
+   "bb_high": 47
+  },
+  {
+   "date": "2026-08-27",
+   "sleep_s": 27480,
+   "sleep_score": 76,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-08-28",
+   "sleep_s": 22140,
+   "sleep_score": 56,
+   "bb_high": 60
+  },
+  {
+   "date": "2026-08-29",
+   "sleep_s": 23040,
+   "sleep_score": 56,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-08-30",
+   "sleep_s": 26340,
+   "sleep_score": 83,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-08-31",
+   "sleep_s": 30060,
+   "sleep_score": 87,
+   "bb_high": 85
+  },
+  {
+   "date": "2026-09-01",
+   "sleep_s": 26700,
+   "sleep_score": 72,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-09-02",
+   "sleep_s": 27960,
+   "sleep_score": 71,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-09-03",
+   "sleep_s": 25500,
+   "sleep_score": 64,
+   "bb_high": 55
+  },
+  {
+   "date": "2026-09-04",
+   "sleep_s": 24300,
+   "sleep_score": 77,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-09-05",
+   "sleep_s": 23160,
+   "sleep_score": 57,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-09-06",
+   "sleep_s": 25020,
+   "sleep_score": 68,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-09-07",
+   "sleep_s": 25740,
+   "sleep_score": 74,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-09-08",
+   "sleep_s": 28200,
+   "sleep_score": 72,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-09-09",
+   "sleep_s": 22740,
+   "sleep_score": 71,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-09-10",
+   "sleep_s": 25140,
+   "sleep_score": 63,
+   "bb_high": 56
+  },
+  {
+   "date": "2026-09-11",
+   "sleep_s": 24960,
+   "sleep_score": 71,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-09-12",
+   "sleep_s": 30720,
+   "sleep_score": 85,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-09-13",
+   "sleep_s": 23940,
+   "sleep_score": 69,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-09-14",
+   "sleep_s": 27600,
+   "sleep_score": 78,
+   "bb_high": 97
+  },
+  {
+   "date": "2026-09-15",
+   "sleep_s": 20820,
+   "sleep_score": 61,
+   "bb_high": 62
+  },
+  {
+   "date": "2026-09-16",
+   "sleep_s": 23820,
+   "sleep_score": 65,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-09-17",
+   "sleep_s": 28500,
+   "sleep_score": 74,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-09-18",
+   "sleep_s": 29340,
+   "sleep_score": 78,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-09-19",
+   "sleep_s": 25800,
+   "sleep_score": 77,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-09-20",
+   "sleep_s": 24000,
+   "sleep_score": 63,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-09-21",
+   "sleep_s": 26220,
+   "sleep_score": 59,
+   "bb_high": 57
+  },
+  {
+   "date": "2026-09-22",
+   "sleep_s": 25440,
+   "sleep_score": 66,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-09-23",
+   "sleep_s": 24300,
+   "sleep_score": 66,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-09-24",
+   "sleep_s": 27240,
+   "sleep_score": 84,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-09-25",
+   "sleep_s": 25500,
+   "sleep_score": 78,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-09-26",
+   "sleep_s": 24420,
+   "sleep_score": 71,
+   "bb_high": 69
+  },
+  {
+   "date": "2026-09-27",
+   "sleep_s": 24960,
+   "sleep_score": 63,
+   "bb_high": 62
+  },
+  {
+   "date": "2026-09-28",
+   "sleep_s": 26820,
+   "sleep_score": 79,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-09-29",
+   "sleep_s": 24540,
+   "sleep_score": 71,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-09-30",
+   "sleep_s": 27300,
+   "sleep_score": 74,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-10-01",
+   "sleep_s": 25140,
+   "sleep_score": 68,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-10-02",
+   "sleep_s": 22080,
+   "sleep_score": 52,
+   "bb_high": 52
+  },
+  {
+   "date": "2026-10-03",
+   "sleep_s": 27300,
+   "sleep_score": 88,
+   "bb_high": 88
+  },
+  {
+   "date": "2026-10-04",
+   "sleep_s": 24960,
+   "sleep_score": 70,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-10-05",
+   "sleep_s": 23340,
+   "sleep_score": 70,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-10-06",
+   "sleep_s": 21480,
+   "sleep_score": 60,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-10-07",
+   "sleep_s": 17100,
+   "sleep_score": 45,
+   "bb_high": 45
+  },
+  {
+   "date": "2026-10-08",
+   "sleep_s": 23940,
+   "sleep_score": 64,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-10-09",
+   "sleep_s": 23340,
+   "sleep_score": 53,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-10-10",
+   "sleep_s": 30120,
+   "sleep_score": 80,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-10-11",
+   "sleep_s": 21240,
+   "sleep_score": 59,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-10-12",
+   "sleep_s": 25020,
+   "sleep_score": 62,
+   "bb_high": 59
+  },
+  {
+   "date": "2026-10-13",
+   "sleep_s": 27060,
+   "sleep_score": 68,
+   "bb_high": 60
+  },
+  {
+   "date": "2026-10-14",
+   "sleep_s": 26760,
+   "sleep_score": 84,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-10-15",
+   "sleep_s": 24840,
+   "sleep_score": 74,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-10-16",
+   "sleep_s": 27480,
+   "sleep_score": 86,
+   "bb_high": 99
+  },
+  {
+   "date": "2026-10-17",
+   "sleep_s": 30300,
+   "sleep_score": 78,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-10-18",
+   "sleep_s": 24720,
+   "sleep_score": 71,
+   "bb_high": 66
+  },
+  {
+   "date": "2026-10-19",
+   "sleep_s": 28200,
+   "sleep_score": 82,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-10-20",
+   "sleep_s": 29040,
+   "sleep_score": 71,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-10-21",
+   "sleep_s": 24480,
+   "sleep_score": 70,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-10-22",
+   "sleep_s": 27120,
+   "sleep_score": 74,
+   "bb_high": 90
+  },
+  {
+   "date": "2026-10-23",
+   "sleep_s": 29280,
+   "sleep_score": 77,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-10-24",
+   "sleep_s": 28920,
+   "sleep_score": 84,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-10-25",
+   "sleep_s": 26160,
+   "sleep_score": 68,
+   "bb_high": 67
+  },
+  {
+   "date": "2026-10-26",
+   "sleep_s": 32160,
+   "sleep_score": 97,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-10-27",
+   "sleep_s": 27540,
+   "sleep_score": 74,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-10-28",
+   "sleep_s": 28980,
+   "sleep_score": 76,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-10-29",
+   "sleep_s": 22980,
+   "sleep_score": 65,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-10-30",
+   "sleep_s": 25260,
+   "sleep_score": 69,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-10-31",
+   "sleep_s": 27180,
+   "sleep_score": 76,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-11-01",
+   "sleep_s": 25800,
+   "sleep_score": 71,
+   "bb_high": 80
+  },
+  {
+   "date": "2026-11-02",
+   "sleep_s": 25560,
+   "sleep_score": 73,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-11-03",
+   "sleep_s": 27540,
+   "sleep_score": 84,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-11-04",
+   "sleep_s": 24840,
+   "sleep_score": 76,
+   "bb_high": 86
+  },
+  {
+   "date": "2026-11-05",
+   "sleep_s": 27720,
+   "sleep_score": 77,
+   "bb_high": 87
+  },
+  {
+   "date": "2026-11-06",
+   "sleep_s": 23940,
+   "sleep_score": 66,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-11-07",
+   "sleep_s": 24900,
+   "sleep_score": 63,
+   "bb_high": 55
+  },
+  {
+   "date": "2026-11-08",
+   "sleep_s": 26940,
+   "sleep_score": 74,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-11-09",
+   "sleep_s": 24360,
+   "sleep_score": 78,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-11-10",
+   "sleep_s": 29280,
+   "sleep_score": 79,
+   "bb_high": 93
+  },
+  {
+   "date": "2026-11-11",
+   "sleep_s": 28020,
+   "sleep_score": 75,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-11-12",
+   "sleep_s": 24480,
+   "sleep_score": 71,
+   "bb_high": 63
+  },
+  {
+   "date": "2026-11-13",
+   "sleep_s": 23520,
+   "sleep_score": 59,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-11-14",
+   "sleep_s": 28260,
+   "sleep_score": 81,
+   "bb_high": 89
+  },
+  {
+   "date": "2026-11-15",
+   "sleep_s": 27360,
+   "sleep_score": 78,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-11-16",
+   "sleep_s": 28320,
+   "sleep_score": 74,
+   "bb_high": 72
+  },
+  {
+   "date": "2026-11-17",
+   "sleep_s": 23640,
+   "sleep_score": 52,
+   "bb_high": 54
+  },
+  {
+   "date": "2026-11-18",
+   "sleep_s": 27000,
+   "sleep_score": 69,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-11-19",
+   "sleep_s": 29280,
+   "sleep_score": 84,
+   "bb_high": 82
+  },
+  {
+   "date": "2026-11-20",
+   "sleep_s": 22980,
+   "sleep_score": 57,
+   "bb_high": 52
+  },
+  {
+   "date": "2026-11-21",
+   "sleep_s": 26700,
+   "sleep_score": 66,
+   "bb_high": 67
+  },
+  {
+   "date": "2026-11-22",
+   "sleep_s": 27480,
+   "sleep_score": 77,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-11-23",
+   "sleep_s": 21960,
+   "sleep_score": 46,
+   "bb_high": 52
+  },
+  {
+   "date": "2026-11-24",
+   "sleep_s": 25080,
+   "sleep_score": 71,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-11-25",
+   "sleep_s": 28620,
+   "sleep_score": 87,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-11-26",
+   "sleep_s": 25080,
+   "sleep_score": 69,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-11-27",
+   "sleep_s": 25560,
+   "sleep_score": 67,
+   "bb_high": 64
+  },
+  {
+   "date": "2026-11-28",
+   "sleep_s": 30600,
+   "sleep_score": 97,
+   "bb_high": 100
+  },
+  {
+   "date": "2026-11-29",
+   "sleep_s": 24060,
+   "sleep_score": 65,
+   "bb_high": 88
+  },
+  {
+   "date": "2026-11-30",
+   "sleep_s": 25620,
+   "sleep_score": 70,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-12-01",
+   "sleep_s": 31020,
+   "sleep_score": 79,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-12-02",
+   "sleep_s": 28080,
+   "sleep_score": 73,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-12-03",
+   "sleep_s": 25260,
+   "sleep_score": 60,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-12-04",
+   "sleep_s": 26040,
+   "sleep_score": 68,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-12-05",
+   "sleep_s": 27240,
+   "sleep_score": 66,
+   "bb_high": 71
+  },
+  {
+   "date": "2026-12-06",
+   "sleep_s": 29820,
+   "sleep_score": 87,
+   "bb_high": 91
+  },
+  {
+   "date": "2026-12-07",
+   "sleep_s": 25740,
+   "sleep_score": 64,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-12-08",
+   "sleep_s": 25980,
+   "sleep_score": 71,
+   "bb_high": 81
+  },
+  {
+   "date": "2026-12-09",
+   "sleep_s": 24840,
+   "sleep_score": 78,
+   "bb_high": 76
+  },
+  {
+   "date": "2026-12-10",
+   "sleep_s": 23460,
+   "sleep_score": 64,
+   "bb_high": 74
+  },
+  {
+   "date": "2026-12-11",
+   "sleep_s": 22140,
+   "sleep_score": 67,
+   "bb_high": 61
+  },
+  {
+   "date": "2026-12-12",
+   "sleep_s": 28920,
+   "sleep_score": 84,
+   "bb_high": 92
+  },
+  {
+   "date": "2026-12-13",
+   "sleep_s": 27480,
+   "sleep_score": 74,
+   "bb_high": 84
+  },
+  {
+   "date": "2026-12-14",
+   "sleep_s": 26640,
+   "sleep_score": 70,
+   "bb_high": 70
+  },
+  {
+   "date": "2026-12-15",
+   "sleep_s": 24240,
+   "sleep_score": 61,
+   "bb_high": 61
+  },
+  {
+   "date": "2026-12-16",
+   "sleep_s": 27000,
+   "sleep_score": 71,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-12-17",
+   "sleep_s": 27240,
+   "sleep_score": 73,
+   "bb_high": 75
+  },
+  {
+   "date": "2026-12-18",
+   "sleep_s": 25740,
+   "sleep_score": 64,
+   "bb_high": 65
+  },
+  {
+   "date": "2026-12-19",
+   "sleep_s": 25500,
+   "sleep_score": 77,
+   "bb_high": 77
+  },
+  {
+   "date": "2026-12-20",
+   "sleep_s": 24960,
+   "sleep_score": 62,
+   "bb_high": 68
+  },
+  {
+   "date": "2026-12-21",
+   "sleep_s": 21960,
+   "sleep_score": 66,
+   "bb_high": 78
+  },
+  {
+   "date": "2026-12-22",
+   "sleep_s": 24660,
+   "sleep_score": 64,
+   "bb_high": 56
+  },
+  {
+   "date": "2026-12-23",
+   "sleep_s": 29820,
+   "sleep_score": 83,
+   "bb_high": 73
+  },
+  {
+   "date": "2026-12-24",
+   "sleep_s": 26700,
+   "sleep_score": 77,
+   "bb_high": 79
+  },
+  {
+   "date": "2026-12-25",
+   "sleep_s": 20700,
+   "sleep_score": 51,
+   "bb_high": 59
+  }
+ ],
+ "login": true,
+ "demo": true
+}

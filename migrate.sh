@@ -24,7 +24,7 @@
 #
 # Safe to run again: each step checks what is already in place.
 # Answers can be given ahead of time:
-#   DOMAIN=garmin.lindb.net OLD_SERVER=root@ghost EMAIL=you@example.com bash migrate.sh
+#   DOMAIN=garmin.lindb.net OLD_SERVER=root@oldserver EMAIL=you@example.com bash migrate.sh
 
 # Re-run with bash if started with sh (e.g. "sh migrate.sh").
 if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
@@ -62,7 +62,7 @@ bold "Garmin stats: set up on $(hostname)"
 [[ -f /etc/debian_version ]] || warn "This doesn't look like Debian; the package steps may not work."
 
 ask DOMAIN "Address for the site" "garmin.lindb.net"
-ask OLD_SERVER "Old server to copy your key and history from (user@host, or none)" "root@ghost"
+ask OLD_SERVER "Old server to copy your key and history from (user@host, or none)" "none"
 [[ "$OLD_SERVER" == none ]] && OLD_SERVER=""
 ask EMAIL "Email for Let's Encrypt expiry notices (blank for none)" ""
 ask TZ_NAME "Time zone" "Europe/Stockholm"
@@ -242,7 +242,6 @@ cat <<EOF
   Install a newer version of the site:  $INSTALL_DIR/upgrade.sh
   Logged-in section (health details):  $INSTALL_DIR/setup-login.sh
 
-  On the old server, when you're happy with the new one:
-    - stop its updates:    crontab -l | grep -v '# garmin-stats\$' | crontab -
-    - send visitors on:    see "Moving to a new server" in README.md
+  Moving from another server? Stop the updates there once this one works:
+    crontab -l | grep -v '# garmin-stats\$' | crontab -
 EOF

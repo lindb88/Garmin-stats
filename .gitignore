@@ -16,3 +16,6 @@ update.log
 .venv/
 __pycache__/
 *.pyc
+
+# The demo's made-up data (make_demo.py) is meant to be published
+!docs/stats.json
