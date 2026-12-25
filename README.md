@@ -28,7 +28,7 @@ numbers. "Logga in" there opens the logged-in section without a password.
 
 - **A Debian or Ubuntu server** that can be reached from the internet, with
   root access.
-- **An address for the site**, such as `garmin.lindb.net`, pointing at the
+- **An address for the site**, such as `stats.example.com`, pointing at the
   server: an A record with the server's public IP address (or a CNAME to the
   server's own name).
 - **Ports 80 and 443 open** to the server, in any router or firewall in front
@@ -236,16 +236,16 @@ To publish it, open the repository's Settings on GitHub, then Pages, choose
 
 ## Uninstall
 
-As root, replacing `garmin.lindb.net` with your address:
+As root, replacing `stats.example.com` with your address:
 
 ```
 crontab -l | grep -v '# garmin-stats$' | crontab -
-a2dissite garmin.lindb.net garmin.lindb.net-le-ssl
+a2dissite stats.example.com stats.example.com-le-ssl
 a2disconf garmin-login          # only if you set up the logged-in section
 systemctl reload apache2
-certbot delete --cert-name garmin.lindb.net
+certbot delete --cert-name stats.example.com
 rm -rf /opt/garmin-stats /var/www/garmin
-rm -f /etc/apache2/sites-available/garmin.lindb.net*.conf \
+rm -f /etc/apache2/sites-available/stats.example.com*.conf \
       /etc/apache2/conf-available/garmin-login.conf \
       /etc/apache2/garmin.htpasswd /etc/apache2/garmin-session.key
 ```

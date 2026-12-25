@@ -68,7 +68,8 @@ bold "Login for the Garmin stats site"
 
 # The address, for the checks at the end (they ask this server directly).
 DEFAULT_DOMAIN="$(grep -rhs -B2 -A6 "DocumentRoot $WEB_DIR\$" /etc/apache2/sites-enabled/ | awk '/ServerName/ { print $2; exit }' || true)"
-ask DOMAIN "Address of the site" "${DEFAULT_DOMAIN:-garmin.lindb.net}"
+ask DOMAIN "Address of the site" "${DEFAULT_DOMAIN:-}"
+[[ -n "$DOMAIN" ]] || fail "The address of the site is needed."
 
 # ------------------------------------------------------------ 1. modules
 bold "1/6 Apache modules"

@@ -24,7 +24,7 @@
 #
 # Safe to run again: each step checks what is already in place.
 # Answers can be given ahead of time:
-#   DOMAIN=garmin.lindb.net OLD_SERVER=root@oldserver EMAIL=you@example.com bash setup-server.sh
+#   DOMAIN=stats.example.com OLD_SERVER=root@oldserver EMAIL=you@example.com bash setup-server.sh
 
 # Re-run with bash if started with sh (e.g. "sh setup-server.sh").
 if [ -z "${BASH_VERSION:-}" ]; then exec bash "$0" "$@"; fi
@@ -61,11 +61,12 @@ bold "Garmin stats: set up on $(hostname)"
 [[ $EUID -eq 0 ]] || fail "Run this as root (for example: sudo bash setup-server.sh)."
 [[ -f /etc/debian_version ]] || warn "This doesn't look like Debian; the package steps may not work."
 
-ask DOMAIN "Address for the site" "garmin.lindb.net"
+ask DOMAIN "Address for the site (for example stats.example.com)" ""
 ask OLD_SERVER "Old server to copy your key and history from (user@host, or none)" "none"
 [[ "$OLD_SERVER" == none ]] && OLD_SERVER=""
 ask EMAIL "Email for Let's Encrypt expiry notices (blank for none)" ""
 ask TZ_NAME "Time zone" "Europe/Stockholm"
+[[ -n "$DOMAIN" ]] || fail "The address for the site is needed."
 [[ "$DOMAIN" =~ ^[A-Za-z0-9.-]+$ ]] || fail "\"$DOMAIN\" doesn't look like a domain name."
 
 # ------------------------------------------------------------ 1. packages
